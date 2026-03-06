@@ -4,7 +4,7 @@ import aiofiles
 from datetime import datetime
 
 class AsyncTelemetryLogger:
-    def __init__(self, filename="logs/telemtry.csv")L
+    def __init__(self, filename="logs/telemtry.csv"):
         self.filename = filename
         self.queue = asyncio.Queue()
 
