@@ -21,8 +21,8 @@ This environment did not have CMake installed, so the direct MinGW build path wa
 
 ```powershell
 New-Item -ItemType Directory -Force build
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/src/main.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/telemetry.cpp -o build\hil-sim.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/tests/smoke.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/telemetry.cpp -o build\hil-smoke-tests.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/src/main.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp -o build\hil-sim.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/tests/smoke.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp -o build\hil-smoke-tests.exe
 .\build\hil-smoke-tests.exe
 ```
 
@@ -41,6 +41,7 @@ The C++ runtime models:
 - safety policies and commanded safe-state actions
 - system software channels such as watchdogs, interrupts, DMA faults, IOMMU pressure, firmware heartbeats, and crashdump triggers
 - network and bus behavior for CAN-FD, Automotive Ethernet, SOME/IP, DDS, UDP telemetry, PCIe, NVLink, I2C, SPI, and GPIO
+- a SoC domain readiness layer covering HSIO, Memory, Concurrency, Coherency, Ubox, HIOP, RAS, Accelerator, PM, Reset, PnP, EMU, Security, Fabric, and Telemetry
 
 ## Python Prototype
 
@@ -79,6 +80,7 @@ The current `RaspberryPiBridge` gracefully falls back to simulation if Pi librar
 - `cpp/src/domains.cpp` defines the SoC/GPU and automotive profiles with components, channels, networks, watchdogs, and safety policies.
 - `cpp/src/runtime.cpp` runs the deterministic bench loop and anomaly detection.
 - `cpp/src/network.cpp` models virtual transport behavior and fault injection.
+- `cpp/src/soc_domain.cpp` defines the SoC validation domains and their prerequisite checks.
 - `cpp/src/telemetry.cpp` writes bench telemetry to CSV.
 - `src/` contains the Python prototype with the same profile concept.
 

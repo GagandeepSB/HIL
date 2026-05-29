@@ -15,6 +15,39 @@ Each domain profile declares:
 - scheduled faults
 - warning and critical safety actions
 
+## SoC Domain Readiness
+
+The SoC validation domain registry is the prerequisite layer for bring-up, mesh stress, and PnP. Bring-up should not invent one-off checks; it should consume these domain definitions and ask whether each prerequisite is ready.
+
+Current domains:
+
+- Reset: reset topology, warm/cold reset behavior, retention restore, reset storms.
+- Power Management: rails, DVFS, clock gating, thermal policy, low-power states.
+- Memory: DRAM PHY training, ECC, bandwidth, QoS, address decode.
+- Fabric: NoC/mesh routing, arbitration, QoS, credits, deadlock freedom.
+- Coherency: snoops, cache states, atomics, barriers, stale-line prevention.
+- Concurrency: all-domain activity, interrupt pressure, DMA backpressure, deadline misses.
+- HSIO: PCIe/CXL, USB, Ethernet MAC/PHY, SerDes margining, retimers.
+- HIOP: host I/O processor, mailbox ABI, doorbells, MSI routing, host ownership handoff.
+- Ubox: uncore configuration, straps, fuses, debug access, lifecycle state.
+- RAS: ECC, poison containment, fatal routing, crashdump preservation.
+- Accelerator: GPU/NPU/DLA/media/display engines, queues, preemption, MMU faults.
+- Security: secure boot, rollback prevention, key ladder, firewalls, debug policy.
+- PnP: perf-per-watt, idle power, wake latency, thermal and sustained performance behavior.
+- EMU: emulator/prototype transactors, trace streams, assertions, speed adapters.
+- Telemetry: evidence capture, timestamp correlation, trace windows, dropped health packets.
+
+Every domain contains:
+
+- dependencies on other domains
+- external and internal interfaces
+- counters with nominal, warning, and critical thresholds
+- validation checks that consume those counters
+- fault modes that can be injected later by bring-up, mesh, and PnP orchestration
+- bring-up criticality
+
+The smoke test enforces that every domain dependency resolves and every required domain counter is materialized as both a telemetry channel and a signal model. This prevents the higher-level flows from depending on invisible or missing evidence.
+
 The current profiles are:
 
 - `soc-gpu`: GSP firmware, Linux kernel driver, PMIC, thermal controller, render workload agent, PCIe root complex, and NVLink fabric.

@@ -2,6 +2,53 @@
 #include "hil/runtime.hpp"
 
 #include <cassert>
+#include <set>
+#include <string>
+
+namespace {
+
+void assert_domain_graph_is_valid(const hil::DomainProfile& profile) {
+    std::set<std::string> domain_names;
+    for (const auto& domain : profile.soc_domains) {
+        const bool inserted = domain_names.insert(domain.name).second;
+        assert(inserted);
+        assert(!domain.mission.empty());
+        assert(!domain.checks.empty());
+        assert(!domain.counters.empty());
+    }
+
+    for (const auto& domain : profile.soc_domains) {
+        for (const auto& dependency : domain.dependencies) {
+            assert(domain_names.find(dependency) != domain_names.end());
+        }
+    }
+}
+
+void assert_domain_telemetry_is_materialized(const hil::DomainProfile& profile) {
+    std::set<std::string> channels;
+    std::set<std::string> signals;
+    for (const auto& channel : profile.channels) {
+        channels.insert(channel.name);
+    }
+    for (const auto& signal : profile.signals) {
+        signals.insert(signal.channel);
+    }
+
+    for (const auto& domain : profile.soc_domains) {
+        for (const auto& counter : domain.counters) {
+            assert(channels.find(counter.name) != channels.end());
+            assert(signals.find(counter.name) != signals.end());
+        }
+        for (const auto& check : domain.checks) {
+            for (const auto& counter : check.required_counters) {
+                assert(channels.find(counter) != channels.end());
+                assert(signals.find(counter) != signals.end());
+            }
+        }
+    }
+}
+
+}  // namespace
 
 int main() {
     auto soc = hil::build_soc_gpu_profile();
@@ -13,6 +60,11 @@ int main() {
     assert(car.channels.size() >= 14);
     assert(car.soc_domains.size() >= 14);
     assert(car.networks.size() >= 6);
+
+    assert_domain_graph_is_valid(soc);
+    assert_domain_graph_is_valid(car);
+    assert_domain_telemetry_is_materialized(soc);
+    assert_domain_telemetry_is_materialized(car);
 
     const auto domain_health = hil::evaluate_domain_health(soc.soc_domains, {});
     assert(domain_health.size() == soc.soc_domains.size());
