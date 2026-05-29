@@ -7,7 +7,7 @@
 namespace {
 
 void usage() {
-    std::cout << "hil-sim [soc-gpu|automotive] [--cycles N] [--hz N] [--no-stop]\n";
+    std::cout << "hil-sim [soc-gpu|automotive] [--cycles N] [--hz N] [--workload KEY] [--no-stop]\n";
 }
 
 }  // namespace
@@ -29,6 +29,8 @@ int main(int argc, char** argv) {
             options.cycles = static_cast<std::uint64_t>(std::strtoull(argv[++i], nullptr, 10));
         } else if (arg == "--hz" && i + 1 < argc) {
             options.hz = std::atof(argv[++i]);
+        } else if (arg == "--workload" && i + 1 < argc) {
+            options.workload_key = argv[++i];
         } else if (arg == "--no-stop") {
             options.stop_on_critical = false;
         }

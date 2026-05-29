@@ -2,6 +2,7 @@
 
 #include <deque>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -16,6 +17,7 @@ struct RuntimeOptions {
     double hz = 200.0;
     bool stop_on_critical = true;
     std::string telemetry_dir = "logs";
+    std::string workload_key;
 };
 
 class RollingDetector {
@@ -36,6 +38,7 @@ public:
 
 private:
     TelemetryFrame sample_signals(Seconds time_s, std::uint64_t cycle);
+    void apply_workload(TelemetryFrame& frame, Seconds time_s);
     void apply_faults(std::uint64_t cycle);
     std::vector<ChannelStatus> evaluate(const TelemetryFrame& frame);
     void publish_network_traffic(const TelemetryFrame& frame, std::uint64_t cycle);
@@ -45,6 +48,8 @@ private:
     DomainProfile profile_;
     RuntimeOptions options_;
     std::map<std::string, RollingDetector> detectors_;
+    std::optional<CustomerWorkload> workload_;
+    WorkloadSample last_workload_sample_;
 };
 
 }  // namespace hil

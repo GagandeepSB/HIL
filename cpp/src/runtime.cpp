@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <iostream>
 #include <numeric>
+#include <stdexcept>
 #include <thread>
 
 namespace hil {
@@ -79,6 +80,9 @@ BenchRuntime::BenchRuntime(DomainProfile profile, RuntimeOptions options)
     for (const auto& channel : profile_.channels) {
         detectors_.emplace(channel.name, RollingDetector(40, 4.5));
     }
+    if (!options_.workload_key.empty()) {
+        workload_ = build_workload(options_.workload_key);
+    }
 }
 
 int BenchRuntime::run() {
@@ -100,6 +104,9 @@ int BenchRuntime::run() {
               << " soc_domains=" << profile_.soc_domains.size()
               << " channels=" << profile_.channels.size()
               << " networks=" << profile_.networks.size() << "\n";
+    if (workload_) {
+        std::cout << "workload=" << workload_->name << " type=" << to_string(workload_->type) << "\n";
+    }
 
     for (std::uint64_t cycle = 0; cycle < options_.cycles; ++cycle) {
         const auto cycle_start = std::chrono::steady_clock::now();
@@ -107,6 +114,7 @@ int BenchRuntime::run() {
 
         apply_faults(cycle);
         auto frame = sample_signals(time_s, cycle);
+        apply_workload(frame, time_s);
         publish_network_traffic(frame, cycle);
         auto statuses = evaluate(frame);
         auto domain_health = evaluate_domain_health(profile_.soc_domains, frame);
@@ -135,6 +143,10 @@ int BenchRuntime::run() {
                 std::cout << " focus=" << worst->channel << " value=" << worst->value
                           << " reason=" << worst->reason;
             }
+            if (workload_) {
+                std::cout << " workload_phase=" << last_workload_sample_.phase_name
+                          << " workload_intensity=" << last_workload_sample_.intensity;
+            }
             std::cout << "\n";
         }
 
@@ -160,6 +172,80 @@ TelemetryFrame BenchRuntime::sample_signals(Seconds time_s, std::uint64_t cycle)
         frame[signal.channel] = signal.read(time_s, cycle);
     }
     return frame;
+}
+
+void BenchRuntime::apply_workload(TelemetryFrame& frame, Seconds time_s) {
+    if (!workload_) {
+        return;
+    }
+
+    last_workload_sample_ = sample_workload(*workload_, time_s);
+    frame["workload_intensity"] = last_workload_sample_.intensity;
+    frame["ai_tokens_per_s"] = 3500.0 + 22000.0 * last_workload_sample_.intensity;
+    frame["ai_batch_size"] = 1.0 + 127.0 * last_workload_sample_.intensity;
+    frame["ai_p99_latency_ms"] = 9.0 + 70.0 * last_workload_sample_.intensity;
+    frame["customer_slo_violation_count"] =
+        last_workload_sample_.intensity > 0.92 ? (last_workload_sample_.intensity - 0.92) * 20.0 : 0.0;
+
+    for (const auto& override_value : last_workload_sample_.telemetry) {
+        frame[override_value.first] = override_value.second;
+    }
+
+    const auto pressure = [&sample = last_workload_sample_](const std::string& domain) {
+        const auto found = sample.domain_pressure.find(domain);
+        return found == sample.domain_pressure.end() ? 0.0 : found->second;
+    };
+
+    const double accelerator = pressure("accelerator");
+    const double memory = pressure("memory");
+    const double fabric = pressure("fabric");
+    const double coherency = pressure("coherency");
+    const double concurrency = pressure("concurrency");
+    const double hsio = pressure("hsio");
+    const double pnp = pressure("pnp");
+    const double telemetry = pressure("telemetry");
+    const double ras = pressure("ras");
+    const double security = pressure("security");
+    const double pm = pressure("power-management");
+
+    frame["engine_busy_pct"] = std::max(frame["engine_busy_pct"], 35.0 + 64.0 * accelerator);
+    frame["sm_occupancy_pct"] = std::max(frame["sm_occupancy_pct"], 30.0 + 68.0 * accelerator);
+    frame["preemption_latency_us"] = std::max(frame["preemption_latency_us"], 80.0 + 980.0 * accelerator);
+    frame["queue_timeout_count"] = std::max(frame["queue_timeout_count"], accelerator > 0.97 ? 1.0 : 0.0);
+
+    frame["memory_bw_gbps"] = std::max(frame["memory_bw_gbps"], 120.0 + 1450.0 * memory);
+    frame["dram_page_conflict_pct"] = std::max(frame["dram_page_conflict_pct"], 3.0 + 24.0 * memory);
+    frame["iommu_tlb_miss_pct"] = std::max(frame["iommu_tlb_miss_pct"], 1.0 + 8.0 * memory);
+
+    frame["mesh_util_pct"] = std::max(frame["mesh_util_pct"], 18.0 + 80.0 * fabric);
+    frame["noc_latency_ns"] = std::max(frame["noc_latency_ns"], 25.0 + 190.0 * fabric);
+    frame["qos_starvation_events"] = std::max(frame["qos_starvation_events"], fabric > 0.95 ? 2.0 : 0.0);
+
+    frame["snoop_filter_miss_pct"] = std::max(frame["snoop_filter_miss_pct"], 2.0 + 12.0 * coherency);
+    frame["cache_retry_count"] = std::max(frame["cache_retry_count"], 1.0 + 18.0 * coherency);
+    frame["atomic_failures"] = std::max(frame["atomic_failures"], coherency > 0.97 ? 1.0 : 0.0);
+
+    frame["active_domain_count"] = std::max(frame["active_domain_count"], 4.0 + 14.0 * concurrency);
+    frame["interrupt_storm_rate"] = std::max(frame["interrupt_storm_rate"], 2500.0 + 52000.0 * concurrency);
+    frame["dma_backpressure_pct"] = std::max(frame["dma_backpressure_pct"], 2.0 + 45.0 * concurrency);
+    frame["scheduler_deadline_miss_pct"] = std::max(frame["scheduler_deadline_miss_pct"], 0.2 + 6.0 * concurrency);
+
+    frame["pcie_replay_counter"] = std::max(frame["pcie_replay_counter"], 1.0 + 8.0 * hsio);
+    frame["pcie_correctable_errors"] = std::max(frame["pcie_correctable_errors"], 1.0 + 5.0 * hsio);
+    frame["link_retrain_count"] = std::max(frame["link_retrain_count"], hsio > 0.98 ? 2.0 : 0.0);
+
+    frame["perf_per_watt_score"] = std::max(frame["perf_per_watt_score"], 42000.0 + 26000.0 * (accelerator + pnp) / 2.0);
+    frame["sustained_perf_drop_pct"] = std::max(frame["sustained_perf_drop_pct"], 1.0 + 10.0 * pnp);
+    frame["thermal_throttle_pct"] = std::max(frame["thermal_throttle_pct"], 2.0 + 24.0 * pnp);
+    frame["dvfs_transition_us"] = std::max(frame["dvfs_transition_us"], 90.0 + 420.0 * pm);
+
+    frame["telemetry_drop_pct"] = std::max(frame["telemetry_drop_pct"], 0.02 + 1.2 * telemetry);
+    frame["trace_buffer_overrun_count"] = std::max(frame["trace_buffer_overrun_count"], telemetry > 0.96 ? 1.0 : 0.0);
+    frame["log_flush_latency_ms"] = std::max(frame["log_flush_latency_ms"], 5.0 + 75.0 * telemetry);
+
+    frame["ecc_correctable_count"] = std::max(frame["ecc_correctable_count"], 2.0 + 12.0 * ras);
+    frame["ras_interrupt_latency_us"] = std::max(frame["ras_interrupt_latency_us"], 25.0 + 250.0 * ras);
+    frame["firewall_violation_count"] = std::max(frame["firewall_violation_count"], security > 0.95 ? 1.0 : 0.0);
 }
 
 void BenchRuntime::apply_faults(std::uint64_t cycle) {
@@ -213,7 +299,9 @@ void BenchRuntime::publish_network_traffic(const TelemetryFrame& frame, std::uin
         message.consumer = "hil-recorder";
         message.identifier = static_cast<std::uint32_t>(cycle & 0x1FFFFFFF);
         message.topic = network.name() + "/state";
-        message.payload_bytes = std::max<std::size_t>(32, frame.size() * sizeof(double));
+        const double workload_scale = workload_ ? (1.0 + last_workload_sample_.intensity * 2.0) : 1.0;
+        message.payload_bytes = static_cast<std::size_t>(
+            std::max<double>(32.0, static_cast<double>(frame.size() * sizeof(double)) * workload_scale));
         message.period_ms = 1000.0 / options_.hz;
         network.publish(std::move(message));
         (void)network.drain();

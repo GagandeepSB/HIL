@@ -89,6 +89,27 @@ void materialize_domain_telemetry(DomainProfile& profile) {
     }
 }
 
+void add_workload_channels(DomainProfile& profile) {
+    std::set<std::string> known_channels;
+    for (const auto& channel : profile.channels) {
+        known_channels.insert(channel.name);
+    }
+
+    const std::vector<ChannelSpec> workload_channels = {
+        {"workload_intensity", "ratio", thresholds(0, 0.92, {}, 0.98, {}, 1.0)},
+        {"ai_tokens_per_s", "tokens/s", thresholds(0, 50000, {}, 65000, {}, 85000)},
+        {"ai_batch_size", "count", thresholds(1, 128, {}, 192, {}, 256)},
+        {"ai_p99_latency_ms", "ms", thresholds(0, 95, {}, 140, {}, 220)},
+        {"customer_slo_violation_count", "count", thresholds(0, 0, {}, 1, {}, 5)},
+    };
+
+    for (const auto& channel : workload_channels) {
+        if (known_channels.insert(channel.name).second) {
+            profile.channels.push_back(channel);
+        }
+    }
+}
+
 }  // namespace
 
 double SignalModel::read(Seconds time_s, std::uint64_t cycle) {
@@ -220,6 +241,7 @@ DomainProfile build_soc_gpu_profile() {
     };
 
     materialize_domain_telemetry(profile);
+    add_workload_channels(profile);
     return profile;
 }
 
@@ -316,6 +338,7 @@ DomainProfile build_automotive_profile() {
     };
 
     materialize_domain_telemetry(profile);
+    add_workload_channels(profile);
     return profile;
 }
 
