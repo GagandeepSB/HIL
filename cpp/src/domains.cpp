@@ -64,6 +64,7 @@ DomainProfile build_soc_gpu_profile() {
     profile.name = "SoC/GPU System Software HIL";
     profile.description =
         "GPU firmware, power management, kernel driver, DMA/IOMMU, PCIe/NVLink, thermal, and frame pipeline validation.";
+    profile.soc_domains = build_soc_validation_domains();
 
     profile.components = {
         {"gpu-gsp-firmware", "firmware scheduler and recovery controller", {"gsp_heartbeat_ms", "gpu_reset_count"}},
@@ -162,6 +163,7 @@ DomainProfile build_automotive_profile() {
     profile.name = "Autonomous Vehicle and ECU HIL";
     profile.description =
         "ECU, ADAS compute, vehicle dynamics, powertrain, braking, CAN-FD, Automotive Ethernet, SOME/IP, and DDS validation.";
+    profile.soc_domains = build_soc_validation_domains();
 
     profile.components = {
         {"adas-compute", "perception, planning, and system health", {"perception_latency_ms", "dds_drop_pct"}},

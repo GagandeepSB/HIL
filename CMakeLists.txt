@@ -9,6 +9,7 @@ add_library(hil_core
     cpp/src/domains.cpp
     cpp/src/network.cpp
     cpp/src/runtime.cpp
+    cpp/src/soc_domain.cpp
     cpp/src/telemetry.cpp
 )
 

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "hil/network.hpp"
+#include "hil/soc_domain.hpp"
 #include "hil/types.hpp"
 
 namespace hil {
@@ -32,6 +33,7 @@ struct DomainProfile {
     std::string key;
     std::string name;
     std::string description;
+    std::vector<SoCDomain> soc_domains;
     std::vector<Component> components;
     std::vector<SignalModel> signals;
     std::vector<ChannelSpec> channels;

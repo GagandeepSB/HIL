@@ -97,6 +97,7 @@ int BenchRuntime::run() {
               << options_.cycles << " cycles\n";
     std::cout << profile_.description << "\n";
     std::cout << "components=" << profile_.components.size()
+              << " soc_domains=" << profile_.soc_domains.size()
               << " channels=" << profile_.channels.size()
               << " networks=" << profile_.networks.size() << "\n";
 
@@ -108,12 +109,19 @@ int BenchRuntime::run() {
         auto frame = sample_signals(time_s, cycle);
         publish_network_traffic(frame, cycle);
         auto statuses = evaluate(frame);
+        auto domain_health = evaluate_domain_health(profile_.soc_domains, frame);
         const Severity severity = aggregate(statuses);
         const auto actions = actions_for(severity);
 
         std::vector<NetworkStats> network_stats;
         for (const auto& network : profile_.networks) {
             network_stats.push_back(network.stats());
+        }
+
+        for (const auto& domain : domain_health) {
+            if (domain.severity == Severity::Critical) {
+                std::cout << "domain-critical domain=" << domain.domain << "\n";
+            }
         }
 
         telemetry.write({cycle, time_s, severity, frame, statuses, network_stats, actions});
