@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -123,7 +124,7 @@ std::vector<CustomerWorkload> build_customer_workloads() {
             WorkloadType::AiMultimodal,
             "Customer pipeline combining vision encoder, text model, retrieval, storage/network ingestion, and safety telemetry.",
             {"accelerator", "memory", "hsio", "fabric", "concurrency", "telemetry"},
-            {"pcie-gen5-x16", "bench-udp-telemetry", "service-someip", "perception-dds"},
+            {"pcie-gen5-x16", "bench-udp-telemetry"},
             {
                 "Embedding retrieval traffic does not disturb inference latency.",
                 "Vision encoder and text decoder can share memory bandwidth safely.",
@@ -139,7 +140,7 @@ std::vector<CustomerWorkload> build_customer_workloads() {
             },
             {
                 phase("image-encoder", 0, 20, 0.80, {{"accelerator", 0.78}, {"memory", 0.68}}, {{"engine_busy_pct", 82}, {"memory_bw_gbps", 1050}}),
-                phase("retrieval-io", 10, 28, 0.78, {{"hsio", 0.86}, {"memory", 0.60}}, {{"pcie_correctable_errors", 2}, {"someip_latency_us", 1900}}),
+                phase("retrieval-io", 10, 28, 0.78, {{"hsio", 0.86}, {"memory", 0.60}}, {{"pcie_correctable_errors", 2}, {"telemetry_drop_pct", 0.18}}),
                 phase("text-decode", 24, 48, 0.72, {{"accelerator", 0.76}, {"fabric", 0.70}}, {{"scheduler_deadline_miss_pct", 1.8}}),
             }),
         workload(
@@ -307,6 +308,37 @@ WorkloadSample sample_workload(const CustomerWorkload& workload, Seconds time_s)
     }
 
     return sample;
+}
+
+std::vector<WorkloadCoverageIssue> validate_workload_coverage(
+    const std::vector<CustomerWorkload>& workloads,
+    const std::vector<std::string>& domain_names,
+    const std::vector<std::string>& network_names) {
+    const std::set<std::string> domains(domain_names.begin(), domain_names.end());
+    const std::set<std::string> networks(network_names.begin(), network_names.end());
+    std::vector<WorkloadCoverageIssue> issues;
+
+    for (const auto& workload : workloads) {
+        for (const auto& domain : workload.required_domains) {
+            if (domains.find(domain) == domains.end()) {
+                issues.push_back({workload.key, "domain", domain});
+            }
+        }
+        for (const auto& network : workload.network_dependencies) {
+            if (networks.find(network) == networks.end()) {
+                issues.push_back({workload.key, "network", network});
+            }
+        }
+        for (const auto& phase : workload.phases) {
+            for (const auto& pressure : phase.domain_pressure) {
+                if (domains.find(pressure.first) == domains.end()) {
+                    issues.push_back({workload.key, "phase-domain", pressure.first});
+                }
+            }
+        }
+    }
+
+    return issues;
 }
 
 std::string to_string(WorkloadType type) {

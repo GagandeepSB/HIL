@@ -50,11 +50,21 @@ struct WorkloadSample {
     TelemetryFrame telemetry;
 };
 
+struct WorkloadCoverageIssue {
+    std::string workload_key;
+    std::string missing_kind;
+    std::string missing_name;
+};
+
 std::string to_string(WorkloadType type);
 std::vector<CustomerWorkload> build_customer_workloads();
 std::map<std::string, CustomerWorkload> workload_catalog();
 std::vector<std::string> available_workloads();
 CustomerWorkload build_workload(const std::string& key);
 WorkloadSample sample_workload(const CustomerWorkload& workload, Seconds time_s);
+std::vector<WorkloadCoverageIssue> validate_workload_coverage(
+    const std::vector<CustomerWorkload>& workloads,
+    const std::vector<std::string>& domain_names,
+    const std::vector<std::string>& network_names);
 
 }  // namespace hil

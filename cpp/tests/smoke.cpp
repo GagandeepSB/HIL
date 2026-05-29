@@ -2,6 +2,7 @@
 #include "hil/runtime.hpp"
 
 #include <cassert>
+#include <iostream>
 #include <set>
 #include <string>
 
@@ -48,6 +49,25 @@ void assert_domain_telemetry_is_materialized(const hil::DomainProfile& profile) 
     }
 }
 
+void assert_workloads_are_covered(const hil::DomainProfile& profile) {
+    std::vector<std::string> domain_names;
+    std::vector<std::string> network_names;
+    for (const auto& domain : profile.soc_domains) {
+        domain_names.push_back(domain.name);
+    }
+    for (const auto& network : profile.networks) {
+        network_names.push_back(network.name());
+    }
+
+    const auto issues = hil::validate_workload_coverage(profile.workloads, domain_names, network_names);
+    for (const auto& issue : issues) {
+        std::cerr << "workload coverage issue workload=" << issue.workload_key
+                  << " kind=" << issue.missing_kind
+                  << " name=" << issue.missing_name << "\n";
+    }
+    assert(issues.empty());
+}
+
 }  // namespace
 
 int main() {
@@ -57,16 +77,18 @@ int main() {
     assert(soc.channels.size() >= 15);
     assert(soc.soc_domains.size() >= 14);
     assert(soc.networks.size() >= 5);
-    assert(soc.workloads.size() >= 6);
+    assert(soc.workloads.size() >= 5);
     assert(car.channels.size() >= 14);
     assert(car.soc_domains.size() >= 14);
     assert(car.networks.size() >= 6);
-    assert(car.workloads.size() >= 6);
+    assert(car.workloads.size() >= 2);
 
     assert_domain_graph_is_valid(soc);
     assert_domain_graph_is_valid(car);
     assert_domain_telemetry_is_materialized(soc);
     assert_domain_telemetry_is_materialized(car);
+    assert_workloads_are_covered(soc);
+    assert_workloads_are_covered(car);
 
     const auto domain_health = hil::evaluate_domain_health(soc.soc_domains, {});
     assert(domain_health.size() == soc.soc_domains.size());

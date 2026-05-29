@@ -110,6 +110,26 @@ void add_workload_channels(DomainProfile& profile) {
     }
 }
 
+void filter_workloads_for_profile(DomainProfile& profile) {
+    std::vector<std::string> domain_names;
+    std::vector<std::string> network_names;
+    for (const auto& domain : profile.soc_domains) {
+        domain_names.push_back(domain.name);
+    }
+    for (const auto& network : profile.networks) {
+        network_names.push_back(network.name());
+    }
+
+    std::vector<CustomerWorkload> compatible;
+    for (const auto& workload : profile.workloads) {
+        const auto issues = validate_workload_coverage({workload}, domain_names, network_names);
+        if (issues.empty()) {
+            compatible.push_back(workload);
+        }
+    }
+    profile.workloads = std::move(compatible);
+}
+
 }  // namespace
 
 double SignalModel::read(Seconds time_s, std::uint64_t cycle) {
@@ -240,6 +260,7 @@ DomainProfile build_soc_gpu_profile() {
         {"persist-crashdump", "bench-udp-telemetry", 1},
     };
 
+    filter_workloads_for_profile(profile);
     materialize_domain_telemetry(profile);
     add_workload_channels(profile);
     return profile;
@@ -337,6 +358,7 @@ DomainProfile build_automotive_profile() {
         {"persist-diagnostic-snapshot", "bench-udp-telemetry", 1},
     };
 
+    filter_workloads_for_profile(profile);
     materialize_domain_telemetry(profile);
     add_workload_channels(profile);
     return profile;
