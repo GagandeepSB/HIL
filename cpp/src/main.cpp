@@ -7,7 +7,7 @@
 namespace {
 
 void usage() {
-    std::cout << "hil-sim [soc-gpu|automotive] [--cycles N] [--hz N] [--workload KEY] [--no-stop]\n";
+    std::cout << "hil-sim [soc-gpu|automotive] [--cycles N] [--hz N] [--workload KEY] [--list-workloads] [--no-stop]\n";
 }
 
 }  // namespace
@@ -23,6 +23,13 @@ int main(int argc, char** argv) {
         const std::string arg = argv[i];
         if (arg == "--help" || arg == "-h") {
             usage();
+            return 0;
+        }
+        if (arg == "--list-workloads") {
+            for (const auto& key : hil::available_workloads()) {
+                const auto workload = hil::build_workload(key);
+                std::cout << key << " - " << workload.name << " (" << hil::to_string(workload.type) << ")\n";
+            }
             return 0;
         }
         if (arg == "--cycles" && i + 1 < argc) {

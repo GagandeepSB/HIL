@@ -33,6 +33,15 @@ Run the two professional profiles:
 .\build\hil-sim.exe automotive --cycles 500 --hz 200
 ```
 
+List and run customer workloads:
+
+```powershell
+.\build\hil-sim.exe --list-workloads
+.\build\hil-sim.exe soc-gpu --workload llm-training --cycles 500 --hz 200
+.\build\hil-sim.exe soc-gpu --workload multi-tenant-ai --cycles 500 --hz 200 --no-stop
+.\build\hil-sim.exe automotive --workload autonomous-perception --cycles 500 --hz 200
+```
+
 The C++ runtime models:
 
 - deterministic control-loop execution with per-cycle telemetry
@@ -42,6 +51,7 @@ The C++ runtime models:
 - system software channels such as watchdogs, interrupts, DMA faults, IOMMU pressure, firmware heartbeats, and crashdump triggers
 - network and bus behavior for CAN-FD, Automotive Ethernet, SOME/IP, DDS, UDP telemetry, PCIe, NVLink, I2C, SPI, and GPIO
 - a SoC domain readiness layer covering HSIO, Memory, Concurrency, Coherency, Ubox, HIOP, RAS, Accelerator, PM, Reset, PnP, EMU, Security, Fabric, and Telemetry
+- customer AI workload pressure for LLM training, LLM inference, multimodal RAG, autonomous perception, robotics edge AI, graphics plus AI upscaling, and multi-tenant cloud AI
 
 ## Python Prototype
 

@@ -76,6 +76,22 @@ Supported modeled transports:
 - SPI
 - GPIO
 
+## Customer AI Workloads
+
+Customer workloads are modeled as named workload packs with phases, required domains, network dependencies, success criteria, steady-state pressure, and per-phase telemetry overrides.
+
+Current workload packs:
+
+- `llm-training`: tensor saturation, HBM pressure, NVLink collectives, checkpoint I/O, ECC/RAS sensitivity.
+- `llm-inference`: prefill bursts, decode tail latency, KV-cache pressure, DVFS response, SLO violations.
+- `multimodal-rag`: vision encoder, retrieval traffic, text decode, trace and network pressure.
+- `autonomous-perception`: sensor ingress, perception fusion, planning/control, DDS drops, CAN-FD load, blackbox logging.
+- `robotics-edge-ai`: SLAM, servo-loop timing, DVFS/wake latency, intermittent uplink.
+- `graphics-ai-upscale`: rendering, AI upscaling/frame generation, shader stutter, preemption latency.
+- `multi-tenant-ai`: training, inference, checkpointing, isolation probes, telemetry pressure, security/RAS containment.
+
+When a workload is selected with `--workload`, the runtime samples its active phase and injects pressure into domain counters. AI workloads drive metrics such as tokens per second, batch size, p99 latency, SLO violation count, engine busy percentage, HBM bandwidth, mesh utilization, DMA backpressure, telemetry drops, RAS counters, PCIe replay counters, and perf-per-watt.
+
 ## Hardware Expansion
 
 The Python `RaspberryPiBridge` is the integration point for physical I/O. For a professional bench, the next likely additions are:
