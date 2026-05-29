@@ -36,17 +36,25 @@ void add_domain_channel_and_signal(
 
     std::optional<double> warning_max;
     std::optional<double> critical_max;
-    if (counter.warning_max > counter.nominal_max) {
+    std::optional<double> warning_min;
+    std::optional<double> critical_min;
+    if (counter.warning_min) {
+        warning_min = counter.warning_min;
+    }
+    if (counter.warning_max && *counter.warning_max > counter.nominal_max) {
         warning_max = counter.warning_max;
     }
-    if (counter.critical_max > counter.warning_max && counter.critical_max > counter.nominal_max) {
+    if (counter.critical_min) {
+        critical_min = counter.critical_min;
+    }
+    if (counter.critical_max && *counter.critical_max > counter.nominal_max) {
         critical_max = counter.critical_max;
     }
 
     profile.channels.push_back({
         counter.name,
         counter.units,
-        thresholds(counter.nominal_min, counter.nominal_max, {}, warning_max, {}, critical_max),
+        thresholds(counter.nominal_min, counter.nominal_max, warning_min, warning_max, critical_min, critical_max),
     });
 
     const double nominal_span = std::max(0.0, counter.nominal_max - counter.nominal_min);

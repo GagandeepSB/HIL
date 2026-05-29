@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -39,8 +40,10 @@ struct DomainCounter {
     std::string units;
     double nominal_min = 0.0;
     double nominal_max = 0.0;
-    double warning_max = 0.0;
-    double critical_max = 0.0;
+    std::optional<double> warning_min;
+    std::optional<double> warning_max;
+    std::optional<double> critical_min;
+    std::optional<double> critical_max;
 };
 
 struct ValidationCheck {

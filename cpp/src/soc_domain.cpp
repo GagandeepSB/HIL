@@ -14,7 +14,17 @@ DomainCounter counter(
     double nominal_max,
     double warning_max,
     double critical_max) {
-    return {std::move(name), std::move(units), nominal_min, nominal_max, warning_max, critical_max};
+    return {std::move(name), std::move(units), nominal_min, nominal_max, {}, warning_max, {}, critical_max};
+}
+
+DomainCounter floor_counter(
+    std::string name,
+    std::string units,
+    double nominal_min,
+    double nominal_max,
+    double warning_min,
+    double critical_min) {
+    return {std::move(name), std::move(units), nominal_min, nominal_max, warning_min, {}, critical_min, {}};
 }
 
 DomainInterface iface(
@@ -201,7 +211,7 @@ std::vector<SoCDomain> build_soc_validation_domains() {
             {
                 counter("pcie_replay_counter", "count", 0, 3, 8, 20),
                 counter("pcie_correctable_errors", "count", 0, 2, 5, 15),
-                counter("serdes_eye_margin_mv", "mV", 25, 400, 20, 10),
+                floor_counter("serdes_eye_margin_mv", "mV", 25, 400, 20, 10),
                 counter("link_retrain_count", "count", 0, 1, 3, 8),
             },
             {
@@ -346,7 +356,7 @@ std::vector<SoCDomain> build_soc_validation_domains() {
                 iface("thermal-sensors", "I2C/MMIO", "thermal-controller", 0.001, 80000),
             },
             {
-                counter("perf_per_watt_score", "score", 1, 100000, 0, 0),
+                floor_counter("perf_per_watt_score", "score", 1, 100000, 0.8, 0.5),
                 counter("sustained_perf_drop_pct", "%", 0, 5, 12, 25),
                 counter("idle_power_w", "W", 0, 25, 40, 65),
                 counter("wake_latency_us", "us", 1, 500, 1200, 2500),
@@ -370,7 +380,7 @@ std::vector<SoCDomain> build_soc_validation_domains() {
                 iface("assertion-control", "debug", "verification-harness", 0.0, 1000),
             },
             {
-                counter("emulation_speed_hz", "Hz", 1000, 100000000, 0, 0),
+                floor_counter("emulation_speed_hz", "Hz", 1000, 100000000, 500, 100),
                 counter("transactor_backlog", "count", 0, 1000, 5000, 20000),
                 counter("assertion_failure_count", "count", 0, 0, 1, 5),
                 counter("trace_drop_count", "count", 0, 0, 10, 100),
@@ -432,12 +442,19 @@ std::vector<DomainHealth> evaluate_domain_health(
                 continue;
             }
 
-            if (counter_spec.critical_max > counter_spec.warning_max &&
-                value->second > counter_spec.critical_max) {
+            if (counter_spec.critical_min && value->second < *counter_spec.critical_min) {
+                result.severity = Severity::Critical;
+                result.observations.push_back(counter_spec.name + " fell below critical threshold");
+            } else if (counter_spec.critical_max && value->second > *counter_spec.critical_max) {
                 result.severity = Severity::Critical;
                 result.observations.push_back(counter_spec.name + " exceeded critical threshold");
-            } else if (counter_spec.warning_max > 0.0 &&
-                       value->second > counter_spec.warning_max &&
+            } else if (counter_spec.warning_min &&
+                       value->second < *counter_spec.warning_min &&
+                       result.severity != Severity::Critical) {
+                result.severity = Severity::Warning;
+                result.observations.push_back(counter_spec.name + " fell below warning threshold");
+            } else if (counter_spec.warning_max &&
+                       value->second > *counter_spec.warning_max &&
                        result.severity != Severity::Critical) {
                 result.severity = Severity::Warning;
                 result.observations.push_back(counter_spec.name + " exceeded warning threshold");
