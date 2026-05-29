@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <random>
+#include <set>
 #include <stdexcept>
 
 namespace hil {
@@ -23,6 +24,61 @@ Thresholds thresholds(
     std::optional<double> critical_min,
     std::optional<double> critical_max) {
     return Thresholds{nominal_min, nominal_max, warning_min, warning_max, critical_min, critical_max};
+}
+
+void add_domain_channel_and_signal(
+    DomainProfile& profile,
+    const DomainCounter& counter,
+    std::set<std::string>& known_channels) {
+    if (known_channels.find(counter.name) != known_channels.end()) {
+        return;
+    }
+
+    std::optional<double> warning_max;
+    std::optional<double> critical_max;
+    if (counter.warning_max > counter.nominal_max) {
+        warning_max = counter.warning_max;
+    }
+    if (counter.critical_max > counter.warning_max && counter.critical_max > counter.nominal_max) {
+        critical_max = counter.critical_max;
+    }
+
+    profile.channels.push_back({
+        counter.name,
+        counter.units,
+        thresholds(counter.nominal_min, counter.nominal_max, {}, warning_max, {}, critical_max),
+    });
+
+    const double nominal_span = std::max(0.0, counter.nominal_max - counter.nominal_min);
+    const double center = counter.nominal_min + nominal_span * 0.45;
+    const double amplitude = nominal_span > 0.0 ? nominal_span * 0.12 : 0.0;
+    const double period = 7.0 + static_cast<double>((known_channels.size() % 11) * 3);
+
+    profile.signals.push_back({
+        counter.name,
+        counter.units,
+        [center, amplitude, period](Seconds t) {
+            return std::max(0.0, center + amplitude * std::sin(t / period));
+        },
+        amplitude > 0.0 ? amplitude * 0.01 : 0.0,
+    });
+
+    known_channels.insert(counter.name);
+}
+
+void materialize_domain_telemetry(DomainProfile& profile) {
+    std::set<std::string> known_channels;
+    for (const auto& channel : profile.channels) {
+        known_channels.insert(channel.name);
+    }
+    for (const auto& signal : profile.signals) {
+        known_channels.insert(signal.channel);
+    }
+    for (const auto& domain : profile.soc_domains) {
+        for (const auto& counter : domain.counters) {
+            add_domain_channel_and_signal(profile, counter, known_channels);
+        }
+    }
 }
 
 }  // namespace
@@ -154,6 +210,7 @@ DomainProfile build_soc_gpu_profile() {
         {"persist-crashdump", "bench-udp-telemetry", 1},
     };
 
+    materialize_domain_telemetry(profile);
     return profile;
 }
 
@@ -248,6 +305,7 @@ DomainProfile build_automotive_profile() {
         {"persist-diagnostic-snapshot", "bench-udp-telemetry", 1},
     };
 
+    materialize_domain_telemetry(profile);
     return profile;
 }
 
