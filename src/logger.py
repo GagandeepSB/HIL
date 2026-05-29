@@ -1,25 +1,37 @@
 import asyncio
 import csv
-import aiofiles
 from datetime import datetime
+from pathlib import Path
+from typing import Iterable
+
 
 class AsyncTelemetryLogger:
-    def __init__(self, filename="logs/telemtry.csv"):
-        self.filename = filename
-        self.queue = asyncio.Queue()
+    def __init__(self, filename: str = "logs/telemetry.csv", fieldnames: Iterable[str] = ()):
+        self.filename = Path(filename)
+        self.fieldnames = list(fieldnames)
+        self.queue: asyncio.Queue[dict[str, object]] = asyncio.Queue()
 
-    
-    async def log(self, value: float, status: str):
-        """Non-blocking: just drops the data into a queue and returns"""
+    async def log(self, values: dict[str, float], state: str, actions: list[str]) -> None:
+        """Non-blocking: queue telemetry and return to the control loop."""
         timestamp = datetime.now().isoformat()
-        await self.queue.put([timestamp, value, status])
-    
-    async def worker(self):
-        """The background taks taht actually writes to the disk."""
-        async with aiofiles.open(self.filename, mode='a', newline='') as f:
+        row: dict[str, object] = {
+            "timestamp": timestamp,
+            "state": state,
+            "actions": "|".join(actions),
+        }
+        row.update(values)
+        await self.queue.put(row)
+
+    async def worker(self) -> None:
+        """Background task that writes bench telemetry to disk."""
+        self.filename.parent.mkdir(parents=True, exist_ok=True)
+        headers = ["timestamp", *self.fieldnames, "state", "actions"]
+
+        with self.filename.open(mode="w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=headers, extrasaction="ignore")
+            writer.writeheader()
             while True:
                 data = await self.queue.get()
-                # Join the list into a CSV string
-                line = ",".join(map(str, data)) + "\n"
-                await f.write(line)
+                writer.writerow(data)
+                f.flush()
                 self.queue.task_done()
