@@ -57,9 +57,11 @@ int main() {
     assert(soc.channels.size() >= 15);
     assert(soc.soc_domains.size() >= 14);
     assert(soc.networks.size() >= 5);
+    assert(soc.workloads.size() >= 6);
     assert(car.channels.size() >= 14);
     assert(car.soc_domains.size() >= 14);
     assert(car.networks.size() >= 6);
+    assert(car.workloads.size() >= 6);
 
     assert_domain_graph_is_valid(soc);
     assert_domain_graph_is_valid(car);
@@ -68,6 +70,11 @@ int main() {
 
     const auto domain_health = hil::evaluate_domain_health(soc.soc_domains, {});
     assert(domain_health.size() == soc.soc_domains.size());
+
+    const auto workload = hil::build_workload("llm-training");
+    const auto sample = hil::sample_workload(workload, 20.0);
+    assert(sample.intensity > 0.0);
+    assert(sample.domain_pressure.find("accelerator") != sample.domain_pressure.end());
 
     hil::RuntimeOptions options;
     options.profile_key = "soc-gpu";

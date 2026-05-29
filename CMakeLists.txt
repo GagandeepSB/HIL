@@ -11,6 +11,7 @@ add_library(hil_core
     cpp/src/runtime.cpp
     cpp/src/soc_domain.cpp
     cpp/src/telemetry.cpp
+    cpp/src/workload.cpp
 )
 
 target_include_directories(hil_core PUBLIC cpp/include)

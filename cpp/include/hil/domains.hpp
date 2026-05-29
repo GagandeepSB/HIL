@@ -8,6 +8,7 @@
 #include "hil/network.hpp"
 #include "hil/soc_domain.hpp"
 #include "hil/types.hpp"
+#include "hil/workload.hpp"
 
 namespace hil {
 
@@ -41,6 +42,7 @@ struct DomainProfile {
     std::vector<Watchdog> watchdogs;
     std::vector<FaultEvent> fault_schedule;
     std::map<Severity, std::vector<SafetyAction>> safety_policy;
+    std::vector<CustomerWorkload> workloads;
 };
 
 DomainProfile build_soc_gpu_profile();
