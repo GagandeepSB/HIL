@@ -1,4 +1,5 @@
 #include "hil/runtime.hpp"
+#include "hil/report.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -8,7 +9,7 @@
 namespace {
 
 void usage() {
-    std::cout << "hil-sim [soc-gpu|automotive] [--cycles N] [--hz N] [--workload KEY] [--list-workloads] [--no-stop]\n";
+    std::cout << "hil-sim [soc-gpu|automotive] [--cycles N] [--hz N] [--workload KEY] [--readiness-report] [--list-workloads] [--no-stop]\n";
 }
 
 std::uint64_t parse_cycles(const std::string& value) {
@@ -33,6 +34,7 @@ double parse_frequency(const std::string& value) {
 
 int main(int argc, char** argv) {
     hil::RuntimeOptions options;
+    bool readiness_report = false;
 
     if (argc > 1 && argv[1][0] != '-') {
         options.profile_key = argv[1];
@@ -57,13 +59,20 @@ int main(int argc, char** argv) {
             options.hz = parse_frequency(argv[++i]);
         } else if (arg == "--workload" && i + 1 < argc) {
             options.workload_key = argv[++i];
+        } else if (arg == "--readiness-report") {
+            readiness_report = true;
         } else if (arg == "--no-stop") {
             options.stop_on_critical = false;
         }
     }
 
     try {
-        hil::BenchRuntime runtime(hil::build_profile(options.profile_key), options);
+        auto profile = hil::build_profile(options.profile_key);
+        if (readiness_report) {
+            std::cout << hil::render_readiness_report_json(profile);
+            return 0;
+        }
+        hil::BenchRuntime runtime(std::move(profile), options);
         return runtime.run();
     } catch (const std::exception& error) {
         std::cerr << "error: " << error.what() << "\n";
