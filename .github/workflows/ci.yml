@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "codex/**"
+
+jobs:
+  cpp:
+    name: C++ build and smoke test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run CTest
+        run: ctest --test-dir build --build-config Release --output-on-failure
+
+      - name: Run SoC/GPU customer workload
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            ./build/Release/hil-sim.exe soc-gpu --workload llm-inference --cycles 10 --hz 1000 --no-stop
+          else
+            ./build/hil-sim soc-gpu --workload llm-inference --cycles 10 --hz 1000 --no-stop
+          fi
+
+      - name: Run automotive customer workload
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            ./build/Release/hil-sim.exe automotive --workload autonomous-perception --cycles 10 --hz 1000 --no-stop
+          else
+            ./build/hil-sim automotive --workload autonomous-perception --cycles 10 --hz 1000 --no-stop
+          fi
+
+      - name: Upload C++ build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hil-sim-${{ matrix.os }}
+          path: |
+            build/hil-sim
+            build/hil-smoke-tests
+            build/Release/hil-sim.exe
+            build/Release/hil-smoke-tests.exe
+          if-no-files-found: ignore
+
+  python:
+    name: Python simulator smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Compile Python sources
+        run: python -m compileall main.py src
+
+      - name: Run SoC/GPU Python profile
+        run: python main.py soc-gpu --cycles 5 --hz 1000
+
+      - name: Run automotive Python profile
+        run: python main.py automotive --cycles 5 --hz 1000
+
+      - name: Validate Python CLI input
+        run: |
+          if python main.py soc-gpu --cycles 1 --hz 0; then
+            echo "Expected --hz 0 to fail"
+            exit 1
+          fi
+
+      - name: Upload telemetry smoke artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-smoke-telemetry
+          path: logs/*.csv
+          if-no-files-found: error
