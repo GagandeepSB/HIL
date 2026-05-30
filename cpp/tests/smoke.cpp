@@ -1,5 +1,6 @@
 #include "hil/domains.hpp"
 #include "hil/network.hpp"
+#include "hil/report.hpp"
 #include "hil/runtime.hpp"
 
 #include <iostream>
@@ -105,6 +106,10 @@ int main() {
 
     const auto domain_health = hil::evaluate_domain_health(soc.soc_domains, {});
     check(domain_health.size() == soc.soc_domains.size(), "domain health result count should match domains");
+    const auto report = hil::render_readiness_report_json(soc);
+    check(report.find("\"profile\": \"soc-gpu\"") != std::string::npos, "readiness report should include profile key");
+    check(report.find("\"domains\"") != std::string::npos, "readiness report should include domains");
+    check(report.find("\"workloads\"") != std::string::npos, "readiness report should include workloads");
 
     const auto workload = hil::build_workload("llm-training");
     const auto sample = hil::sample_workload(workload, 20.0);

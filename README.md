@@ -21,8 +21,8 @@ This environment did not have CMake installed, so the direct MinGW build path wa
 
 ```powershell
 New-Item -ItemType Directory -Force build
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/src/main.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-sim.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/tests/smoke.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-smoke-tests.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/src/main.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/report.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-sim.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/tests/smoke.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/report.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-smoke-tests.exe
 .\build\hil-smoke-tests.exe
 ```
 
@@ -40,6 +40,7 @@ List and run customer workloads:
 .\build\hil-sim.exe soc-gpu --workload llm-training --cycles 500 --hz 200
 .\build\hil-sim.exe soc-gpu --workload multi-tenant-ai --cycles 500 --hz 200 --no-stop
 .\build\hil-sim.exe automotive --workload autonomous-perception --cycles 500 --hz 200
+.\build\hil-sim.exe soc-gpu --readiness-report
 ```
 
 The C++ runtime models:
