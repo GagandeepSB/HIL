@@ -31,7 +31,11 @@ void VirtualNetwork::publish(NetworkMessage message) {
     const bool bus_off = fault_ == FaultMode::BusOff;
     const bool packet_loss = fault_ == FaultMode::PacketLoss || unit(rng_) < packet_loss_probability_;
     message.dropped = bus_off || packet_loss;
-    message.latency_us = std::max(0.0, base_latency_us_ + jitter(rng_));
+    double latency_multiplier = 1.0;
+    if (fault_ == FaultMode::ClockSkew) {
+        latency_multiplier = 4.0;
+    }
+    message.latency_us = std::max(0.0, (base_latency_us_ + jitter(rng_)) * latency_multiplier);
 
     stats_.transmitted++;
     if (message.dropped) {

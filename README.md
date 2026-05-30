@@ -53,6 +53,17 @@ The C++ runtime models:
 - a SoC domain readiness layer covering HSIO, Memory, Concurrency, Coherency, Ubox, HIOP, RAS, Accelerator, PM, Reset, PnP, EMU, Security, Fabric, and Telemetry
 - customer AI workload pressure for LLM training, LLM inference, multimodal RAG, autonomous perception, robotics edge AI, graphics plus AI upscaling, and multi-tenant cloud AI
 
+## CI/CD
+
+GitHub Actions runs on pull requests and pushes to `main` or `codex/**` branches:
+
+- C++ CMake build and smoke tests on Linux and Windows.
+- Representative SoC/GPU and automotive customer workload runs.
+- Python compile and simulator smoke tests.
+- Telemetry and binary build artifacts for triage.
+
+Release packaging runs on `v*` tags or manual dispatch and publishes Linux and Windows simulator artifacts to a GitHub release.
+
 ## Python Prototype
 
 ```powershell

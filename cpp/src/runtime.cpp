@@ -86,6 +86,10 @@ BenchRuntime::BenchRuntime(DomainProfile profile, RuntimeOptions options)
 }
 
 int BenchRuntime::run() {
+    if (!std::isfinite(options_.hz) || options_.hz <= 0.0) {
+        throw std::invalid_argument("runtime frequency (--hz) must be finite and greater than zero");
+    }
+
     std::vector<std::string> channel_names;
     for (const auto& channel : profile_.channels) {
         channel_names.push_back(channel.name);

@@ -1,5 +1,6 @@
 import asyncio
 import argparse
+import math
 import time
 
 from src.domains import HILProfile, available_profiles, profile_factory
@@ -7,6 +8,9 @@ from src.logger import AsyncTelemetryLogger
 
 
 async def run_profile(profile: HILProfile, cycles: int, hz: float) -> None:
+    if not math.isfinite(hz) or hz <= 0:
+        raise ValueError("Control-loop frequency (--hz) must be finite and greater than zero")
+
     logger = AsyncTelemetryLogger(
         filename=f"logs/{profile.key}_telemetry.csv",
         fieldnames=[sensor.name for sensor in profile.sensors],
@@ -91,7 +95,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Enable Raspberry Pi hardware bridge when Pi libraries are available",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if not math.isfinite(args.hz) or args.hz <= 0:
+        parser.error("--hz must be finite and greater than zero")
+    if args.cycles < 0:
+        parser.error("--cycles must be zero or greater")
+    return args
 
 
 if __name__ == "__main__":
