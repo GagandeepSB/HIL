@@ -81,7 +81,17 @@ BenchRuntime::BenchRuntime(DomainProfile profile, RuntimeOptions options)
         detectors_.emplace(channel.name, RollingDetector(40, 4.5));
     }
     if (!options_.workload_key.empty()) {
-        workload_ = build_workload(options_.workload_key);
+        const auto compatible = std::find_if(
+            profile_.workloads.begin(),
+            profile_.workloads.end(),
+            [this](const CustomerWorkload& workload) {
+                return workload.key == options_.workload_key;
+            });
+        if (compatible == profile_.workloads.end()) {
+            throw std::invalid_argument(
+                "workload '" + options_.workload_key + "' is not compatible with profile '" + profile_.key + "'");
+        }
+        workload_ = *compatible;
     }
 }
 

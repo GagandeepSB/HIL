@@ -1,13 +1,32 @@
 #include "hil/runtime.hpp"
 
-#include <cstdlib>
+#include <cstdint>
 #include <iostream>
+#include <limits>
 #include <string>
 
 namespace {
 
 void usage() {
     std::cout << "hil-sim [soc-gpu|automotive] [--cycles N] [--hz N] [--workload KEY] [--list-workloads] [--no-stop]\n";
+}
+
+std::uint64_t parse_cycles(const std::string& value) {
+    std::size_t parsed = 0;
+    const long long cycles = std::stoll(value, &parsed, 10);
+    if (parsed != value.size() || cycles < 0) {
+        throw std::invalid_argument("--cycles must be zero or greater");
+    }
+    return static_cast<std::uint64_t>(cycles);
+}
+
+double parse_frequency(const std::string& value) {
+    std::size_t parsed = 0;
+    const double hz = std::stod(value, &parsed);
+    if (parsed != value.size()) {
+        throw std::invalid_argument("--hz must be numeric");
+    }
+    return hz;
 }
 
 }  // namespace
@@ -33,9 +52,9 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (arg == "--cycles" && i + 1 < argc) {
-            options.cycles = static_cast<std::uint64_t>(std::strtoull(argv[++i], nullptr, 10));
+            options.cycles = parse_cycles(argv[++i]);
         } else if (arg == "--hz" && i + 1 < argc) {
-            options.hz = std::atof(argv[++i]);
+            options.hz = parse_frequency(argv[++i]);
         } else if (arg == "--workload" && i + 1 < argc) {
             options.workload_key = argv[++i];
         } else if (arg == "--no-stop") {

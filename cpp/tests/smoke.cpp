@@ -129,6 +129,15 @@ int main() {
     } catch (const std::invalid_argument&) {
     }
 
+    try {
+        hil::RuntimeOptions invalid_workload;
+        invalid_workload.workload_key = "llm-training";
+        hil::BenchRuntime invalid_runtime(hil::build_profile("automotive"), invalid_workload);
+        (void)invalid_runtime.run();
+        check(false, "profile-incompatible workload should throw");
+    } catch (const std::invalid_argument&) {
+    }
+
     if (failures > 0) {
         return 1;
     }

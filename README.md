@@ -21,8 +21,8 @@ This environment did not have CMake installed, so the direct MinGW build path wa
 
 ```powershell
 New-Item -ItemType Directory -Force build
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/src/main.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp -o build\hil-sim.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/tests/smoke.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp -o build\hil-smoke-tests.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/src/main.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-sim.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/tests/smoke.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-smoke-tests.exe
 .\build\hil-smoke-tests.exe
 ```
 
