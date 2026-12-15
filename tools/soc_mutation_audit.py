@@ -21,6 +21,16 @@ CASES = [
 ]
 
 
+def require_assertion(result, test, expected):
+    # A signal can leave the expected assertion text on stderr before aborting.
+    if result.returncode != 1 or not any(
+        line.startswith("std::runtime_error: ") and expected in line
+        for line in result.stderr.splitlines()
+    ):
+        raise RuntimeError(f"{test}: expected exit 1 with assertion {expected!r}, "
+                           f"got exit {result.returncode}: {result.stderr}")
+
+
 def run(test, header, original, mutation, expected):
     with TemporaryDirectory() as temp:
         base = Path(temp)
@@ -36,9 +46,8 @@ def run(test, header, original, mutation, expected):
         path.write_text(source.replace(original, mutation))
         subprocess.run(command, check=True, timeout=60)
         result = subprocess.run([base / "test"], capture_output=True, text=True, timeout=10)
-        if not result.returncode or "std::runtime_error" not in result.stderr or expected not in result.stderr:
-            raise RuntimeError(f"{test}: missed {original} or unrelated failure: {result.stderr}")
-        return dict(test=test, mutated=original, detected_by=expected)
+        require_assertion(result, test, expected)
+        return dict(test=test, mutated=original, detected_by=expected, exit_code=result.returncode)
 
 
 if __name__ == "__main__":
