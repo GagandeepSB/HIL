@@ -47,3 +47,20 @@ class Campaign(unittest.TestCase):
             for invalid in (rows[1:], rows + rows[:1], [*rows[1:], {**rows[0], "id": "unknown"}]):
                 with self.assertRaises(ValueError):
                     score(phase, plan, {**data, "observations": invalid}, True)
+
+    def test_platform_single_faults(self):
+        plan, data = inputs("platform")
+        self.assertEqual(len(plan["operations"]), 172)
+        for domain, field, invalid in (
+            ("cpu", "end_ns", 106), ("cpu", "start_ns", 105),
+            ("memory", "metric", 19.9), ("concurrency", "metric", 3.5),
+            ("firmware", "events", ["update", "reject", "ready", "rollback"]),
+            ("hsio", "stimulus", "wrong-device"), ("fabric", "errors", 1),
+            ("telemetry", "observed", "missing-bundle"),
+        ):
+            key = f"{domain}/resume/0"
+            row = next(r for r in data["observations"] if r["id"] == key)
+            old = row[field]
+            row[field] = invalid
+            self.assertEqual(set(score("platform", plan, data, True)["failures"]), {key})
+            row[field] = old

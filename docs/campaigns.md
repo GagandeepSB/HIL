@@ -21,3 +21,13 @@ Fill in target and run_id, plus a nonempty stimulus identifier, independently kn
 ```
 
 Use monotonic integer nanoseconds. The metric is the measurement named by the lifecycle plan, or null when absent. Events are the exact milestones for that operation or an empty list. Missing, duplicate and extra IDs invalidate the run. Execution errors, timeouts, signature mismatches, out-of-range metrics and milestone violations fail their operation. Exit codes are 0 for success, 1 for failed observations and 2 for bad input. A source of fixture requires --fixture and cannot satisfy a board run. Project defaults need calibration against device specifications.
+
+## Integrated platform
+
+```sh
+python -m src.campaign platform > build/system-plan.json
+# Set the expected device/driver responses before running the system.
+python -m src.campaign platform --plan build/system-plan.json --capture build/system-run.json
+```
+
+Use source system. Repeat all 17 platform scenarios under idle, concurrent load, after resume and during fault recovery. The 172 operation slots include ten thermal windows per condition. For CPU/GPU/DMA overlap record the measured peak simultaneous agents for each run. For suspend and resume include the ordered device milestones. Supply a system build identifier as target. Verifying the physical load and the device identities remains the collector's responsibility.
