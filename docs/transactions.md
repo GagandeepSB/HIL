@@ -21,3 +21,9 @@ Set Config.timeout and Config.reboot (ns) and schedule heartbeat events through 
 Optional Config.thermal enables per-core first-order RC heating and cooling. Idle dissipates no dynamic power. At kernel boundaries a hot core halves frequency until it cools below the lower threshold. Slow active power is 40% of nominal. No package coupling or measured constants are assumed.
 
 Set Request.ecc to force a DRAM transaction even for a cached line. Correction adds latency and reports at data return. An uncorrectable return invalidates all copies and fails the transaction. Requests reaching the poisoned line before the timed scrub fail while other lines keep serving. Scrub models successful restoration from an assumed redundant copy. Inspect System.ras() for counts and currently poisoned lines.
+
+## Compare with RTL or hardware
+
+Export the same stimulus with unique IDs and common issue times in ns, plus independently observed finish times and statuses. Use the same terminal observation window and an independent count of expected terminal records. For example, run `python -m src.correlation sim.csv measured.csv --expected 1000 --calibration 100 --max-mae-ns 50`. The first 100 by issue order fit a constant median latency bias. Only the remaining paired completions contribute to raw and adjusted mean absolute error. Omit calibration to gate the unadjusted error. Any status mismatch fails even if the latency error is zero. Missing rows, malformed evidence and empty paired samples are errors.
+
+This measures terminal records only. Check pending counts separately. A shared stimulus and independent measurement provenance must be established by the operator. Synthetic test fixtures exercise arithmetic and rejection behavior, and supply no hardware accuracy evidence.
