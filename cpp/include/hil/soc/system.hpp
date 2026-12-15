@@ -1,0 +1,84 @@
+#pragma once
+#include <utility>
+#include "events.hpp"
+#include "core.hpp"
+#include "fabric.hpp"
+#include "memory.hpp"
+
+namespace hil::soc {
+struct Config {
+    unsigned cores = 1, depth = 16;
+    Tick link = 100, down_until = 0;
+    MemoryTiming dram;
+};
+
+class System {
+    enum class Stage { arrival, delivered, retire };
+    struct Event { Stage stage; Request r; };
+    Config cfg_;
+    Timeline<Event> clock_;
+    Fabric fabric_;
+    Memory ram_;
+    std::vector<Core> cores_;
+    std::vector<bool> busy_;
+    bool sending_ = false;
+    std::vector<Response> results_;
+
+    void dispatch() {
+        if (sending_) return;
+        auto next = fabric_.grant([&](Request r){ return !busy_[r.core]; });
+        if (!next) return;
+        busy_[next->core] = sending_ = true;
+        clock_.schedule(after(clock_.now(), cfg_.link), {Stage::delivered, *next});
+    }
+
+    void finish(Request r, Status status) {
+        busy_[r.core] = false;
+        results_.push_back({r,clock_.now(),status});
+    }
+
+    void execute(Request r) {
+        auto& core = cores_[r.core];
+        Tick now = clock_.now();
+        Tick data = core.l1.has(r.line) ? after(now,1) :
+                    core.l2.has(r.line) ? after(now,5) : ram_.access(now,r.line);
+        // A sampled dependent kernel repeated 10k times at 1 GHz.
+        Core kernel;
+        kernel.op(1,0,0,4);
+        kernel.op(2,0,0,2);
+        Tick cycles = kernel.op(3,1,2,6);
+        clock_.schedule(after(data, cycles * 10000), {Stage::retire,r});
+    }
+
+    void handle(Event event) {
+        auto r = event.r;
+        switch (event.stage) {
+        case Stage::arrival:
+            if (!fabric_.submit(r)) results_.push_back({r,clock_.now(),Status::full});
+            break;
+        case Stage::delivered:
+            sending_ = false;
+            if (clock_.now() - cfg_.link < cfg_.down_until) finish(r,Status::lost);
+            else execute(r);
+            break;
+        case Stage::retire:
+            cores_[r.core].l1.fill(r.line);
+            cores_[r.core].l2.fill(r.line);
+            finish(r, Status::completed);
+            break;
+        }
+        dispatch();
+    }
+public:
+    explicit System(Config cfg = {}) : cfg_(cfg), fabric_(cfg.cores,cfg.depth),
+        ram_(cfg.dram), cores_(cfg.cores), busy_(cfg.cores) {
+        if (!cfg.link) throw std::invalid_argument("zero transit time");
+    }
+    void send(Request req) {
+        if (req.core >= cores_.size()) throw std::invalid_argument("unknown core");
+        clock_.schedule(req.issued,{Stage::arrival,req});
+    }
+    void advance(Tick end) { clock_.advance(end,[&](Event event){ handle(event); }); }
+    std::vector<Response> drain() { return std::exchange(results_, {}); }
+};
+} // namespace hil::soc

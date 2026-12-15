@@ -7,3 +7,7 @@ Run `build/soc-events --benchmark` in a Release build to compare stepping every 
 The request link has a bounded FIFO per core and rotates its starting point after each successful grant. A full FIFO rejects a new request without replacing older work. The caller controls destination readiness and the time between grants. Addresses are cache line numbers.
 
 Memory stripes lines across banks with 128 lines per row. Bank queues overlap command time and share a serialized FCFS data bus. Periodic all-bank refresh closes rows. A corrected transfer adds 8 ns after the burst. Timings are illustrative, in ns.
+
+Run `build/hil-soc 4 1000 trace.csv` for four cores and one second. Append `down` to lose all request transmissions. The existing LLM inference workload intensity sets synthetic arrivals, sampled every millisecond. Each transaction models a cache access followed by 10,000 serial repetitions of a three-operation dependency graph. The scoreboard uses single issue, renamed registers and ordered retirement. One transaction executes per core at a time. The CSV records terminal outcomes only. The summary counts pending work separately and reports nearest-rank p99 among completions.
+
+This is an opt-in timing experiment. A transaction is not a measured token or a full instruction trace. The existing hil-sim telemetry and hil-cpu ISA paths remain separate.
