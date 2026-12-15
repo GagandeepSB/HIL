@@ -42,6 +42,7 @@ jobs:
         run: |
           mkdir -p dist
           cp build/hil-cpu dist/hil-cpu-linux-x64
+          cp build/hil-soc dist/hil-soc-linux-x64
           cp examples/sum.hex src/lifecycle.py docs/lifecycle.md dist/
           cp -r examples/lifecycle dist/
           cp build/hil-sim dist/hil-sim-linux-x64
@@ -54,6 +55,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item build/Release/hil-cpu.exe dist/hil-cpu-windows-x64.exe
+          Copy-Item build/Release/hil-soc.exe dist/hil-soc-windows-x64.exe
           Copy-Item examples/sum.hex,src/lifecycle.py,docs/lifecycle.md dist/
           Copy-Item -Recurse examples/lifecycle dist/
           Copy-Item build/Release/hil-sim.exe dist/hil-sim-windows-x64.exe

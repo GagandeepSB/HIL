@@ -151,3 +151,5 @@ Each profile includes scheduled faults so test runs exercise detection and safe-
 - `bus_off`: forces virtual bus silence.
 - `clock_skew`: shifts timing-sensitive channels.
 - `memory_poison`: injects intermittent system software fault counters.
+
+For transaction-level CPU, memory and fabric experiments, see [hil-soc](docs/transactions.md).
