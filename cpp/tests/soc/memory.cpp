@@ -1,7 +1,7 @@
 #include "hil/soc/memory.hpp"
 #include "check.hpp"
 using namespace hil::soc;
-int main() {
+int main() try {
     Memory ram;
     REQUIRE(ram.access(0,0) == 49);
     REQUIRE(ram.access(0,1) == 53);
@@ -14,4 +14,6 @@ int main() {
     REQUIRE(boundary.access(7800,0) == 7849);
     try { Memory invalid({0}); REQUIRE(false); }
     catch (const std::invalid_argument&) {}
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }

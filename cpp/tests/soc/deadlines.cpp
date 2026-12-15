@@ -15,7 +15,7 @@ static int run(double sample, std::string units, double limit = 100) {
     return BenchRuntime(profile,opts).run();
 }
 
-int main() {
+int main() try {
     REQUIRE(run(99,"ms") == 0);
     REQUIRE(run(100,"ms") == 2);
     REQUIRE(run(120,"ms",130) == 0);
@@ -25,4 +25,6 @@ int main() {
     REQUIRE(run(-1,"us") == 2);
     REQUIRE(run(std::numeric_limits<double>::quiet_NaN(),"ms") == 2);
     try { run(1,"V"); REQUIRE(false); } catch (const std::invalid_argument&) {}
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }

@@ -2,7 +2,7 @@
 #include "hil/soc/coherence.hpp"
 #include "check.hpp"
 using namespace hil::soc;
-int main() {
+int main() try {
     std::vector<Core> cores(3);
     cores[0].l1.fill(7);
     cores[0].l2.fill(7);
@@ -31,4 +31,6 @@ int main() {
     REQUIRE(ordered.at(1).request.id == 2);
     REQUIRE(ordered.at(2).request.id == 1);
     REQUIRE(ordered.at(2).finished == 200310);
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }
