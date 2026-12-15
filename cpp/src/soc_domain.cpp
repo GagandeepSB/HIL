@@ -1,6 +1,7 @@
 #include "hil/soc_domain.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <sstream>
 #include <utility>
 
@@ -442,7 +443,10 @@ std::vector<DomainHealth> evaluate_domain_health(
                 continue;
             }
 
-            if (counter_spec.critical_min && value->second < *counter_spec.critical_min) {
+            if (!std::isfinite(value->second)) {
+                result.severity = Severity::Critical;
+                result.observations.push_back(counter_spec.name + " non-finite sample");
+            } else if (counter_spec.critical_min && value->second < *counter_spec.critical_min) {
                 result.severity = Severity::Critical;
                 result.observations.push_back(counter_spec.name + " fell below critical threshold");
             } else if (counter_spec.critical_max && value->second > *counter_spec.critical_max) {
@@ -490,6 +494,8 @@ std::vector<DomainHealth> evaluate_domain_health(
 
 std::string to_string(SoCDomainType type) {
     switch (type) {
+        case SoCDomainType::Cpu:
+            return "CPU";
         case SoCDomainType::Hsio:
             return "HSIO";
         case SoCDomainType::Memory:

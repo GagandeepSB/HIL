@@ -2,18 +2,19 @@ import asyncio
 import csv
 from datetime import datetime
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Optional
 
 
 class AsyncTelemetryLogger:
     def __init__(self, filename: str = "logs/telemetry.csv", fieldnames: Iterable[str] = ()):
         self.filename = Path(filename)
         self.fieldnames = list(fieldnames)
-        self.queue: asyncio.Queue[dict[str, object]] = asyncio.Queue()
+        self.queue: asyncio.Queue[Optional[dict[str, object]]] = asyncio.Queue()
 
-    async def log(self, values: dict[str, float], state: str, actions: list[str]) -> None:
+    async def log(self, values: dict[str, float], state: str, actions: list[str],
+                  simulated_s: Optional[float] = None) -> None:
         """Non-blocking: queue telemetry and return to the control loop."""
-        timestamp = datetime.now().isoformat()
+        timestamp = datetime.now().isoformat() if simulated_s is None else f"{simulated_s:.9f}"
         row: dict[str, object] = {
             "timestamp": timestamp,
             "state": state,
@@ -32,6 +33,11 @@ class AsyncTelemetryLogger:
             writer.writeheader()
             while True:
                 data = await self.queue.get()
-                writer.writerow(data)
-                f.flush()
-                self.queue.task_done()
+                try:
+                    if data is None:
+                        return
+                    writer.writerow(data)
+                    if self.queue.empty():
+                        f.flush()
+                finally:
+                    self.queue.task_done()

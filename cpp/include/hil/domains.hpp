@@ -20,6 +20,8 @@ struct SignalModel {
     FaultMode fault = FaultMode::None;
     double last_value = 0.0;
     double read(Seconds time_s, std::uint64_t cycle);
+    double sample(Seconds time_s, std::mt19937& rng) const;
+    double apply_fault(double value, std::uint64_t cycle);
 };
 
 struct Watchdog {

@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(hil_core
+    cpp/src/cpu.cpp
+    cpp/src/rv32.cpp
     cpp/src/domains.cpp
     cpp/src/network.cpp
     cpp/src/report.cpp
@@ -23,6 +25,9 @@ else()
     target_compile_options(hil_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+add_executable(hil-cpu cpp/src/cpu_main.cpp)
+target_link_libraries(hil-cpu PRIVATE hil_core)
+
 add_executable(hil-sim cpp/src/main.cpp)
 target_link_libraries(hil-sim PRIVATE hil_core)
 
@@ -30,4 +35,18 @@ add_executable(hil-smoke-tests cpp/tests/smoke.cpp)
 target_link_libraries(hil-smoke-tests PRIVATE hil_core)
 
 enable_testing()
+add_executable(hil-cpu-matrix cpp/tests/cpu_matrix.cpp)
+target_link_libraries(hil-cpu-matrix PRIVATE hil_core)
+add_test(NAME hil-cpu-matrix COMMAND hil-cpu-matrix)
 add_test(NAME hil-smoke-tests COMMAND hil-smoke-tests)
+
+option(HIL_REQUIRE_REPLAY_TESTS "Require Python for CLI integration tests" OFF)
+find_package(Python3 3.9 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME hil-cpu-isa
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cpp/tests/isa.py $<TARGET_FILE:hil-cpu>)
+    add_test(NAME hil-replay-tests
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cpp/tests/replay.py $<TARGET_FILE:hil-sim>)
+elseif(HIL_REQUIRE_REPLAY_TESTS)
+    message(FATAL_ERROR "Replay tests require Python 3.9 or newer")
+endif()

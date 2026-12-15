@@ -9,38 +9,57 @@ The simulator runs without extra hardware by default. A Raspberry Pi bridge is i
 
 ## C++ Bench Core
 
-Build with CMake when available:
+Build the optimized bench and run the full test suite with CMake, a C++17 compiler with floating-point `std::to_chars` support and Python 3.9+.
 
-```powershell
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHIL_REQUIRE_REPLAY_TESTS=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+python -m unittest discover -s tests
 ```
 
-This environment did not have CMake installed, so the direct MinGW build path was also verified:
+For a C++-only build omit `-DHIL_REQUIRE_REPLAY_TESTS=ON`. CMake includes the replay suite whenever Python is available. With a multi-configuration generator use `build/Release/hil-sim.exe` in the commands below.
 
-```powershell
-New-Item -ItemType Directory -Force build
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/src/main.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/report.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-sim.exe
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I cpp/include cpp/tests/smoke.cpp cpp/src/domains.cpp cpp/src/network.cpp cpp/src/report.cpp cpp/src/runtime.cpp cpp/src/soc_domain.cpp cpp/src/telemetry.cpp cpp/src/workload.cpp -o build\hil-smoke-tests.exe
-.\build\hil-smoke-tests.exe
+### Instruction-level CPU validation
+
+Run a small RV32I program and record each register, memory and control-flow effect. The supplied program sums four integers, writes 10 to RAM, loads it back into x3 and stops on EBREAK.
+
+```sh
+./build/hil-cpu examples/sum.hex > reference.csv
+./build/hil-cpu examples/sum.hex --miss-penalty 0 --check reference.csv > replay.csv
 ```
+
+For hardware validation, replace `reference.csv` in the second command with a normalized trace from the device or RTL simulator. The two commands above only check replay consistency. See [trace format, supported instructions and limitations](docs/architecture.md#instruction-level-validation).
+
+### Offline replay and CPU experiments
+
+```sh
+./build/hil-sim soc-gpu --fast --workload llm-training --cycles 16000 --hz 200 --no-stop
+./build/hil-sim soc-gpu --fast --cpu-cores 8 --cpu-width 4 --cpu-ghz 2.4 --workload llm-inference --no-faults --cycles 16000 --no-stop
+python tools/cpu_sweep.py build/hil-sim --cores 2 4 8 --width 2 4 --jobs 2
+python tools/benchmark.py build/hil-sim
+```
+
+- C++ samples at `cycle / hz`. Default execution waits for absolute deadlines. `--fast` removes waiting while retaining every simulated step, network update, validation and CSV row.
+- `--no-stop` continues after critical events. `--fail-on-critical` returns 2 if any occurred, including when continuing. Configuration or I/O errors return 1. `--no-faults` disables scheduled injections. Workload and sensor limits still apply.
+- Use `--telemetry-dir DIR` per concurrent run or `--no-csv` for validation without a trace. The benchmark includes CSV, one warmup, repeated process launches and a row count and digest check. See [benchmark methodology](docs/architecture.md#reproducing-the-benchmark).
+- `--cpu` enables the optional SoC host model. Any CPU parameter also enables it. The sweep runs 90 simulated seconds per configuration with scheduled faults off, in separate temporary directories. It reports throughput, peak queued work, cycles above 50 ms of backlog and critical cycles across the whole bench. Training jitter can drive synthetic GPU busy or NVLink utilization above 100%. The sweep counts those cycles separately to expose unrealistic input values. Counts can overlap. These are estimates from a synthetic model. See [CPU assumptions](docs/architecture.md#cpu-model).
 
 Run the two professional profiles:
 
 ```powershell
-.\build\hil-sim.exe soc-gpu --cycles 500 --hz 200
-.\build\hil-sim.exe automotive --cycles 500 --hz 200
+./build/hil-sim soc-gpu --cycles 500 --hz 200
+./build/hil-sim automotive --cycles 500 --hz 200
 ```
 
 List and run customer workloads:
 
 ```powershell
-.\build\hil-sim.exe --list-workloads
-.\build\hil-sim.exe soc-gpu --workload llm-training --cycles 500 --hz 200
-.\build\hil-sim.exe soc-gpu --workload multi-tenant-ai --cycles 500 --hz 200 --no-stop
-.\build\hil-sim.exe automotive --workload autonomous-perception --cycles 500 --hz 200
-.\build\hil-sim.exe soc-gpu --readiness-report
+./build/hil-sim --list-workloads
+./build/hil-sim soc-gpu --workload llm-training --cycles 500 --hz 200
+./build/hil-sim soc-gpu --workload multi-tenant-ai --cycles 500 --hz 200 --no-stop
+./build/hil-sim automotive --workload autonomous-perception --cycles 500 --hz 200
+./build/hil-sim soc-gpu --readiness-report
 ```
 
 The C++ runtime models:
@@ -56,16 +75,20 @@ The C++ runtime models:
 
 ## CI/CD
 
+Run `python tools/mutation_audit.py > mutation-results.json` to check that known regressions break the intended tests in a disposable copy. See the [test effectiveness audit](docs/test-audit.md).
+
 GitHub Actions runs on pull requests and pushes to `main` or `codex/**` branches:
 
 - C++ CMake build and smoke tests on Linux and Windows.
-- Representative SoC/GPU and automotive customer workload runs.
-- Python compile and simulator smoke tests.
+- All seven workloads, fault boundaries, stop policies, CPU sensitivity, deterministic replay and a throughput benchmark.
+- Python compilation, rolling statistics reference tests and simulator replay.
 - Telemetry and binary build artifacts for triage.
 
 Release packaging runs on `v*` tags or manual dispatch and publishes Linux and Windows simulator artifacts to a GitHub release.
 
 ## Python Prototype
+
+Add `--fast` for offline fixed-step simulation. In this mode the timestamp column contains simulated seconds. Paced runs keep wall-clock ISO timestamps. A physical bridge requires paced execution.
 
 ```powershell
 python main.py soc-gpu --cycles 200 --hz 100
