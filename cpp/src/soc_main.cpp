@@ -51,7 +51,9 @@ int main(int argc, char** argv) try {
             } else ++rejected;
             output << req.id << ',' << req.issued << ',' << result.finished << ','
                    << (result.status == Status::completed ? "completed" :
-                       result.status == Status::full ? "full" : "lost") << '\n';
+                       result.status == Status::full ? "full" :
+                       result.status == Status::uncorrectable ? "uncorrectable" :
+                       result.status == Status::poisoned ? "poisoned" : "lost") << '\n';
         }
     }
     output.close();
