@@ -1,4 +1,5 @@
 #pragma once
+#include "power.hpp"
 #include "watchdog.hpp"
 #include "mesh.hpp"
 #include "coherence.hpp"
@@ -14,6 +15,7 @@ struct Config {
     Tick link = 100, down_until = 0;
     MemoryTiming dram;
     Tick timeout = 0, reboot = 10000;
+    std::optional<Thermal> thermal;
 };
 
 class System {
@@ -27,6 +29,7 @@ class System {
     Coherence coherence_;
     Memory ram_;
     std::vector<Core> cores_;
+    std::vector<Power> power_;
     std::vector<bool> busy_;
     bool sending_ = false;
     std::vector<Response> results_;
@@ -63,7 +66,9 @@ class System {
         kernel.op(1,0,0,4);
         kernel.op(2,0,0,2);
         Tick cycles = kernel.op(3,1,2,6);
-        clock_.schedule(after(data, cycles * 10000), {Stage::retire,r});
+        Tick duration = cycles * 10000;
+        if (cfg_.thermal) duration = power_[r.core].begin(data,duration);
+        clock_.schedule(after(data, duration), {Stage::retire,r});
     }
 
     void handle(Event event) {
@@ -95,6 +100,7 @@ class System {
                                  {Stage::route,r,mesh_.next(event.tile,0)});
             break;
         case Stage::retire:
+            if (cfg_.thermal) power_[r.core].idle(clock_.now());
             cores_[r.core].l1.fill(r.line);
             cores_[r.core].l2.fill(r.line);
             finish(r, Status::completed);
@@ -106,6 +112,7 @@ public:
     explicit System(Config cfg = {}) : cfg_(cfg), fabric_(cfg.cores,cfg.depth),
         fw_(cfg.timeout), ram_(cfg.dram), cores_(cfg.cores), busy_(cfg.cores) {
         if (!cfg.link) throw std::invalid_argument("zero transit time");
+        if (cfg.thermal) power_.assign(cfg.cores,Power(*cfg.thermal));
         if (cfg.timeout) clock_.schedule(fw_.feed(0), {Stage::expire,{}});
     }
     Tick resets() const { return fw_.resets(); }
