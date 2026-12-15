@@ -8,6 +8,7 @@ from src.lifecycle import CASES, SOURCES, unique
 
 CONDITIONS = {
     "post-silicon": ("cold-start", "warm-start", "sustained-load", "recovery"),
+    "platform": ("idle", "concurrent-load", "resume", "fault-recovery"),
 }
 
 
