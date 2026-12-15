@@ -51,7 +51,7 @@ public:
     void configure_latency(double base_us, double jitter_us);
     void inject_fault(FaultMode mode);
     void publish(NetworkMessage message);
-    void account_traffic(std::size_t payload_bytes);
+    void account_traffic(std::size_t payload_bytes, double period_ms = 1.0);
     std::vector<NetworkMessage> drain();
     NetworkStats stats() const;
     std::string name() const;

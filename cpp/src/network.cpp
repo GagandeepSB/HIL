@@ -1,4 +1,6 @@
 #include "hil/network.hpp"
+#include <cmath>
+#include <stdexcept>
 
 #include <algorithm>
 #include <utility>
@@ -29,13 +31,17 @@ void VirtualNetwork::publish(NetworkMessage message) {
     if (!message.dropped) queue_.push_back(std::move(message));
 }
 
-void VirtualNetwork::account_traffic(std::size_t payload_bytes) {
+void VirtualNetwork::account_traffic(std::size_t payload_bytes, double period_ms) {
     NetworkMessage message;
     message.payload_bytes = payload_bytes;
+    message.period_ms = period_ms;
     transmit(message);
 }
 
 void VirtualNetwork::transmit(NetworkMessage& message) {
+    if (!std::isfinite(message.period_ms) || message.period_ms < 0)
+        throw std::invalid_argument("invalid packet period");
+    const double period_ms = message.period_ms == 0 ? 1.0 : message.period_ms;
     std::uniform_real_distribution<double> unit(0.0, 1.0);
     std::uniform_real_distribution<double> jitter(-jitter_us_, jitter_us_);
 
@@ -54,9 +60,9 @@ void VirtualNetwork::transmit(NetworkMessage& message) {
         return;
     }
 
-    const double payload_bits = static_cast<double>(message.payload_bytes * 8);
+    const double payload_bits = static_cast<double>(message.payload_bytes) * 8;
     const double bus_capacity_bits_per_ms = bandwidth_mbps_ * 1000.0;
-    stats_.utilization_pct = std::min(100.0, stats_.utilization_pct * 0.92 + (payload_bits / bus_capacity_bits_per_ms) * 8.0);
+    stats_.utilization_pct = std::min(100.0, stats_.utilization_pct * 0.92 + (payload_bits / bus_capacity_bits_per_ms / period_ms) * 8.0);
     stats_.avg_latency_us = stats_.avg_latency_us * 0.92 + message.latency_us * 0.08;
 }
 
