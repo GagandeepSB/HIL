@@ -1,7 +1,7 @@
 #include "hil/soc/system.hpp"
 #include "check.hpp"
 using namespace hil::soc;
-int main() {
+int main() try {
     Core core;
     REQUIRE(core.op(1,0,0,7) == 7);
     REQUIRE(core.op(2,0,0,1) == 8);
@@ -34,4 +34,6 @@ int main() {
     REQUIRE(failures[0].status == Status::full);
     REQUIRE(failures[1].status == Status::lost);
     REQUIRE(failures[2].status == Status::lost);
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }

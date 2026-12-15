@@ -3,7 +3,7 @@
 #include <cmath>
 using namespace hil;
 
-int main() {
+int main() try {
     VirtualNetwork slow("slow",BusType::Pcie,100), fast("fast",BusType::Pcie,100);
     NetworkMessage packet;
     packet.payload_bytes = 1250;
@@ -17,4 +17,6 @@ int main() {
     try { slow.account_traffic(1250,-1); REQUIRE(false); }
     catch (const std::invalid_argument&) {}
     REQUIRE(slow.stats().transmitted == 500);
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }

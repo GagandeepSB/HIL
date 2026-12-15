@@ -2,7 +2,7 @@
 #include "hil/soc/power.hpp"
 #include "check.hpp"
 using namespace hil::soc;
-int main() {
+int main() try {
     Thermal cfg;
     cfg.tau_ns = 10000;
     Power p(cfg);
@@ -22,4 +22,6 @@ int main() {
     auto out = sim.drain();
     REQUIRE(out.at(0).finished == 100149);
     REQUIRE(out.at(1).finished == 300250);
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }

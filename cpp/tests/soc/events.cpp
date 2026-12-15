@@ -21,7 +21,7 @@ static void benchmark() {
     }
 }
 
-int main(int argc, char**) {
+int main(int argc, char**) try {
     Timeline<int> q;
     q.schedule(10, 1);
     q.schedule(3, 2);
@@ -41,4 +41,6 @@ int main(int argc, char**) {
     catch (const std::runtime_error&) { blocked = true; }
     REQUIRE(blocked && q.pending() == 1);
     if (argc == 2) benchmark();
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }

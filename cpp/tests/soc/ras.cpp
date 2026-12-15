@@ -2,7 +2,7 @@
 #include "hil/soc/ras.hpp"
 #include "check.hpp"
 using namespace hil::soc;
-int main() {
+int main() try {
     System sim({2});
     sim.send({0,0,0,0,false,false,Ecc::corrected});
     sim.send({1,110000,0,0,false,false,Ecc::fatal});
@@ -30,4 +30,6 @@ int main() {
     auto recovered = recovery.drain();
     REQUIRE(recovered.at(2).status == Status::completed);
     REQUIRE(recovered.at(2).finished == 221149);
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }

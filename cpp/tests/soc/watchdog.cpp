@@ -2,7 +2,7 @@
 #include "hil/soc/watchdog.hpp"
 #include "check.hpp"
 using namespace hil::soc;
-int main() {
+int main() try {
     Config cfg;
     cfg.timeout = 1000;
     cfg.reboot = 500;
@@ -19,4 +19,6 @@ int main() {
     sim.advance(102599);
     auto out = sim.drain();
     REQUIRE(out.size() == 1 && out[0].finished == 102599);
+} catch (const std::exception& error) {
+    return soc_test::report(error);
 }
