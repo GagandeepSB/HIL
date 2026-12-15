@@ -172,3 +172,18 @@ jobs:
           name: python-smoke-telemetry
           path: logs/*.csv
           if-no-files-found: error
+
+  picorv32:
+    name: PicoRV32 RTL differential replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target hil-cpu --parallel 3
+      - run: python3 rtl/picorv32/check.py build/hil-cpu
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: picorv32-traces
+          path: build/rtl/*.csv
