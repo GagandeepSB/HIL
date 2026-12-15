@@ -9,6 +9,7 @@ namespace hil::soc {
 template<std::size_t N> struct Cache {
     std::array<std::optional<Tick>, N> tags{};
     bool has(Tick line) const { return tags[line % N] == line; }
+    void invalidate(Tick line) { if (has(line)) tags[line % N].reset(); }
     void fill(Tick line) { tags[line % N] = line; }
 };
 
