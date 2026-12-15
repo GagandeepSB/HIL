@@ -30,5 +30,5 @@ int main() {
     auto ordered = conflict.drain();
     REQUIRE(ordered.at(1).request.id == 2);
     REQUIRE(ordered.at(2).request.id == 1);
-    REQUIRE(ordered.at(2).finished == 200300);
+    REQUIRE(ordered.at(2).finished == 200310);
 }

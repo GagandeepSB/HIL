@@ -8,6 +8,7 @@ struct Request {
     Tick id, issued, line;
     unsigned core;
     bool write = false;
+    bool expedited = false;
 };
 enum class Status { completed, full, lost };
 struct Response {
