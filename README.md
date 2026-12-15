@@ -62,3 +62,5 @@ The two fixtures cover a small RV32I subset. Agreement measures architectural ef
 | [src](src) | Python simulator, bridge, lifecycle validation and trace comparison |
 | [cpp/tests](cpp/tests) and [tests](tests) | Software tests and executable contracts |
 | [tools](tools) and [examples](examples) | Benchmarks, audits, sweeps and sample inputs |
+
+Run the [PicoSoC firmware regression](rtl/picosoc/README.md) to exercise compiled C, on-chip SRAM, UART and a wait-state peripheral in RTL.
