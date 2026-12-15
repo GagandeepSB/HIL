@@ -1,0 +1,23 @@
+# Operation-level qualification plans
+
+Use these plans alongside [lifecycle checks](lifecycle.md). They require observations for individual operations. They cannot control lab instruments or authenticate the source. Keep the plan independent of the DUT and freeze it before acquisition.
+
+## Board
+
+```sh
+python -m src.campaign post-silicon > build/board-plan.json
+# Configure the plan and collect the board responses before scoring.
+python -m src.campaign post-silicon --plan build/board-plan.json --capture build/board-run.json
+```
+
+For every domain, repeat the existing bring-up scenario after cold start, warm start, sustained load and recovery. Use at least the lifecycle minimum per condition, with a floor of two. The template defines exactly 528 operations, including 100 interrupt trials per condition. This counts required observations, not independent test designs.
+
+## Capture contract
+
+Fill in target and run_id, plus a nonempty stimulus identifier, independently known expected string (such as a digest or register signature) and positive budget_ns on every plan row. The ID specifies domain, condition and ordinal. The collector must execute that condition and retain the raw lab log. Supply JSON with the same phase, target and run_id, the phase's source and an observations list. For example, one board CPU observation might be:
+
+```json
+{"id":"cpu/cold-start/0","stimulus":"core0-vector-a","observed":"0x4210","start_ns":100,"end_ns":320,"errors":0,"events":["reset","first_fetch","signature"],"metric":null}
+```
+
+Use monotonic integer nanoseconds. The metric is the measurement named by the lifecycle plan, or null when absent. Events are the exact milestones for that operation or an empty list. Missing, duplicate and extra IDs invalidate the run. Execution errors, timeouts, signature mismatches, out-of-range metrics and milestone violations fail their operation. Exit codes are 0 for success, 1 for failed observations and 2 for bad input. A source of fixture requires --fixture and cannot satisfy a board run. Project defaults need calibration against device specifications.

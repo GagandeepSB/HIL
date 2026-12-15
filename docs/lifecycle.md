@@ -45,3 +45,5 @@ python src/lifecycle.py platform --evidence system.json
 ```
 
 The report includes target, run ID, source, observed measurements and per-domain errors. Exit 0 means the requested check succeeded, 1 means invalid input or checker error and 2 means failed checks. The supplied synthetic examples require `--fixture`, always use source `fixture` and yield `fixture-pass` or `fixture-fail`. They exercise the software only. The validator cannot establish silicon accuracy or replace formal verification, full-chip regressions or lab testing.
+
+For per-operation deadlines and independent result signatures see [qualification campaigns](campaigns.md).
