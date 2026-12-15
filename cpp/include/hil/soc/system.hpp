@@ -1,4 +1,5 @@
 #pragma once
+#include "watchdog.hpp"
 #include "mesh.hpp"
 #include "coherence.hpp"
 #include <utility>
@@ -12,14 +13,16 @@ struct Config {
     unsigned cores = 1, depth = 16;
     Tick link = 100, down_until = 0;
     MemoryTiming dram;
+    Tick timeout = 0, reboot = 10000;
 };
 
 class System {
-    enum class Stage { access, arrival, delivered, route, retire };
+    enum class Stage { access, arrival, delivered, route, retire, feed, expire, reboot };
     struct Event { Stage stage; Request r; unsigned tile = 0; };
     Config cfg_;
     Timeline<Event> clock_;
     Fabric fabric_;
+    Firmware fw_;
     Mesh mesh_;
     Coherence coherence_;
     Memory ram_;
@@ -29,7 +32,7 @@ class System {
     std::vector<Response> results_;
 
     void dispatch() {
-        if (sending_) return;
+        if (sending_ || !fw_.ready()) return;
         auto next = fabric_.grant([&](Request r){ return !busy_[r.core] && coherence_.available(r.line); });
         if (!next) return;
         coherence_.reserve(next->line);
@@ -69,6 +72,15 @@ class System {
         case Stage::access:
             execute(r,false);
             break;
+        case Stage::feed:
+            if (fw_.ready()) clock_.schedule(fw_.feed(clock_.now()), {Stage::expire,{}});
+            break;
+        case Stage::expire:
+            if (fw_.expire(clock_.now())) clock_.schedule(after(clock_.now(),cfg_.reboot), {Stage::reboot,{}});
+            break;
+        case Stage::reboot:
+            clock_.schedule(fw_.reboot(clock_.now()), {Stage::expire,{}});
+            break;
         case Stage::arrival:
             if (!fabric_.submit(r)) results_.push_back({r,clock_.now(),Status::full});
             break;
@@ -92,8 +104,14 @@ class System {
     }
 public:
     explicit System(Config cfg = {}) : cfg_(cfg), fabric_(cfg.cores,cfg.depth),
-        ram_(cfg.dram), cores_(cfg.cores), busy_(cfg.cores) {
+        fw_(cfg.timeout), ram_(cfg.dram), cores_(cfg.cores), busy_(cfg.cores) {
         if (!cfg.link) throw std::invalid_argument("zero transit time");
+        if (cfg.timeout) clock_.schedule(fw_.feed(0), {Stage::expire,{}});
+    }
+    Tick resets() const { return fw_.resets(); }
+    void heartbeat(Tick time) {
+        if (!cfg_.timeout) throw std::logic_error("disabled watchdog");
+        clock_.schedule(time,{Stage::feed,{}});
     }
     void send(Request req) {
         if (req.core >= cores_.size()) throw std::invalid_argument("unknown core");

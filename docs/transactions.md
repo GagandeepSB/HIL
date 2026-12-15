@@ -15,3 +15,5 @@ This is an opt-in timing experiment. A transaction is not a measured token or a 
 Coherence is conservative and timing-only. A grant reserves the line until retirement or failure, even for reads. A writer invalidates matching copies at both cache levels, paying 12 ns per responding peer. Private caches store tags only. This models exclusive ownership at write retirement without dirty data, atomics or ISA memory-order semantics.
 
 Requests route from the core tile to the service tile (0) across a four-column XY mesh. Each directed hop takes 5 ns and occupies its lane for 2 ns. Two credits return after 12 ns. An expedited traffic class gets a dedicated lane. Contending arrivals reserve in event order. Only request travel is modeled.
+
+Set Config.timeout and Config.reboot (ns) and schedule heartbeat events through System.heartbeat. A missed feed pauses new grants during a firmware reboot. Already issued hardware work drains. Reboot rearms the deadline, stale expiry events are ignored and simultaneous events use timeline order. Zero timeout disables monitoring.
