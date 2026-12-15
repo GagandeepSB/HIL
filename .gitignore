@@ -1,3 +1,12 @@
 /build*/
 /logs/
 __pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+/dist/
+/mutation-results.json
+/soc-mutation-results.json
+/reference.csv
+/pipeline.csv
+/replay.csv
