@@ -1,0 +1,22 @@
+{
+  "phase": "pre-silicon", "source": "fixture", "target": "example-rtl", "run_id": "demo-1",
+  "domains": {
+    "cpu": {"reference_commits": 16, "rtl_commits": 16, "commit_mismatches": 0},
+    "hsio": {"nak_injections": 8, "successful_replays": 8, "duplicate_completions": 0},
+    "memory": {"addresses_written": 1024, "addresses_verified": 1024, "alias_errors": 0},
+    "concurrency": {"concurrent_requests": 32, "grants": 32, "starved_agents": 0, "active_masters": 4},
+    "ras": {"poison_injections": 4, "contained_poison": 4, "silent_corruptions": 0},
+    "ubox": {"strap_vectors": 8, "matched_latches": 8, "reserved_bit_changes": 0},
+    "hiop": {"doorbells": 32, "matching_completions": 32, "misrouted_interrupts": 0},
+    "coherency": {"dirty_shares": 16, "observed_invalidations": 16, "stale_reads": 0},
+    "firmware": {"boot_vectors": 1, "firmware_entries": 1, "bad_entry_points": 0, "events": [["reset","rom","verified","handoff"]]},
+    "fabric": {"credits_consumed": 256, "credits_returned": 256, "deadlocks": 0},
+    "power-management": {"power_downs": 1, "isolated_domains": 1, "unknown_outputs": 0, "events": [["quiesce","isolate","power_off"]]},
+    "reset": {"reset_assertions": 1, "ordered_releases": 1, "early_releases": 0, "events": [["assert","clock_stable","release"]]},
+    "accelerator": {"commands": 128, "matching_fences": 128, "early_fences": 0},
+    "security": {"forbidden_transactions": 8, "blocked_transactions": 8, "data_leaks": 0},
+    "pnp": {"idle_windows": 4, "gated_windows": 4, "spurious_wakes": 0},
+    "emulation": {"transactions_sent": 1024, "transactions_seen": 1024, "ordering_errors": 0},
+    "telemetry": {"trigger_pulses": 16, "captured_triggers": 16, "trace_gaps": 0}
+  }
+}

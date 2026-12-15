@@ -20,12 +20,22 @@ python -m unittest discover -s tests
 
 For a C++-only build omit `-DHIL_REQUIRE_REPLAY_TESTS=ON`. CMake includes the replay suite whenever Python is available. With a multi-configuration generator use `build/Release/hil-sim.exe` in the commands below.
 
+### Lifecycle validation
+
+[Check evidence across 17 SoC domains](docs/lifecycle.md) for pre-silicon verification, post-silicon bring-up and platform integration. The 51 scenarios include firmware, mesh and CPU. Software CI uses labeled synthetic fixtures. Hardware results require separate evidence from the target.
+
+```sh
+python src/lifecycle.py post-silicon --plan
+python src/lifecycle.py platform --fixture --evidence examples/lifecycle/platform.json
+```
+
 ### Instruction-level CPU validation
 
 Run a small RV32I program and record each register, memory and control-flow effect. The supplied program sums four integers, writes 10 to RAM, loads it back into x3 and stops on EBREAK.
 
 ```sh
 ./build/hil-cpu examples/sum.hex > reference.csv
+./build/hil-cpu examples/sum.hex --pipeline forwarding --check reference.csv > pipeline.csv
 ./build/hil-cpu examples/sum.hex --miss-penalty 0 --check reference.csv > replay.csv
 ```
 

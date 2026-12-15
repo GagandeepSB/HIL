@@ -494,6 +494,8 @@ std::vector<DomainHealth> evaluate_domain_health(
 
 std::string to_string(SoCDomainType type) {
     switch (type) {
+        case SoCDomainType::Firmware:
+            return "Firmware";
         case SoCDomainType::Cpu:
             return "CPU";
         case SoCDomainType::Hsio:

@@ -22,6 +22,8 @@ The original tests detected 3 of 15 deliberately chosen regressions. The revised
 | Ignore phase pressure | Missed | Detected | Workload ramp, overlap, saturation and recovery |
 | Skip Python hardware output | Missed | Detected | Exact mock bridge calls for both profiles |
 
+The current audit adds three more regressions beyond the original comparison. They remove a load-use stall, ignore lifecycle errors and accept incomplete work. The system tests additionally check that trace mismatches propagate into the CPU domain report.
+
 ## Repeat the audit
 
 Run `python tools/mutation_audit.py > mutation-results.json` from the repository root with Python 3.9+, CMake and a C++17 compiler. The script copies source and tests to a temporary directory, requires a passing Release build and Python suite, then introduces one change at a time. It checks for the expected failing test or diagnostic. A surviving mutation, changed source anchor, compile error, timeout or unexpected failure fails the audit. Update source anchors when refactoring. CI archives the results.

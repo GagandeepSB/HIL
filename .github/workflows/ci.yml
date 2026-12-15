@@ -9,7 +9,7 @@ on:
 
 jobs:
   cpp:
-    name: C++ build and smoke test
+    name: Software unit, domain, regression and system tests
     strategy:
       fail-fast: false
       matrix:
@@ -29,8 +29,15 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: Run CTest
-        run: ctest --test-dir build --build-config Release --output-on-failure --no-tests=error
+      - name: Run software suites and record test evidence
+        run: ctest --test-dir build --build-config Release --output-on-failure --no-tests=error --output-junit software.xml
+
+      - name: Exercise lifecycle fixtures without claiming hardware results
+        shell: bash
+        run: |
+          for phase in pre-silicon post-silicon platform; do
+            python src/lifecycle.py "$phase" --fixture --evidence "examples/lifecycle/$phase.json" > "fixture-$phase.json"
+          done
 
       - name: Benchmark deterministic replay
         shell: bash
@@ -51,6 +58,8 @@ jobs:
         with:
           name: evidence-${{ matrix.os }}
           path: |
+            build/software.xml
+            fixture-*.json
             benchmark.json
             cpu-sweep.csv
             cpu-trace.csv
@@ -69,6 +78,19 @@ jobs:
             build/Release/hil-sim.exe
             build/Release/hil-smoke-tests.exe
           if-no-files-found: error
+
+  sanitizers:
+    name: Address and undefined behavior sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run instrumented software tests
+        env:
+          UBSAN_OPTIONS: halt_on_error=1
+        run: |
+          cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DHIL_REQUIRE_REPLAY_TESTS=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie" -DCMAKE_EXE_LINKER_FLAGS=-no-pie
+          cmake --build build-san --parallel 3
+          ctest --test-dir build-san --output-on-failure --no-tests=error
 
   mutation-audit:
     runs-on: ubuntu-latest
@@ -110,7 +132,7 @@ jobs:
           if-no-files-found: error
 
   python:
-    name: Python simulator smoke test
+    name: Python simulator and lifecycle validator
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -124,7 +146,7 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall main.py src
 
-      - name: Test detector and replay
+      - name: Test detector, replay, bridge and lifecycle contracts
         run: python -m unittest discover -s tests
 
       - name: Run SoC/GPU Python profile

@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <iostream>
+#include <fstream>
+#include <iterator>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -298,9 +300,20 @@ int main() {
 
     hil::RuntimeOptions options;
     options.profile_key = "soc-gpu";
-    options.cycles = 5;
-    options.hz = 1000;
+    options.cycles = 400;
+    options.fast = true;
+    options.stop_on_critical = false;
+    options.cpu = hil::CpuConfig{1, 1, 2};
+    options.workload_key = "llm-training";
     options.telemetry_dir = "logs/test";
     hil::BenchRuntime runtime(hil::build_profile("soc-gpu"), options);
-    return runtime.run();
+    auto replay = [&]() {
+        check(runtime.run() == 0, "replay must complete");
+        std::ifstream trace("logs/test/soc-gpu_cpp_telemetry.csv");
+        return std::string(std::istreambuf_iterator<char>(trace), {});
+    };
+    const auto baseline = replay();
+    check(std::count(baseline.begin(), baseline.end(), '\n') == 401, "complete replay trace");
+    check(baseline == replay(), "same-instance replay inherited CPU, network or fault state");
+    return failures ? 1 : 0;
 }

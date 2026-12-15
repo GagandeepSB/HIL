@@ -40,6 +40,9 @@ target_link_libraries(hil-cpu-matrix PRIVATE hil_core)
 add_test(NAME hil-cpu-matrix COMMAND hil-cpu-matrix)
 add_test(NAME hil-smoke-tests COMMAND hil-smoke-tests)
 
+set_tests_properties(hil-cpu-matrix PROPERTIES LABELS "unit;cpu")
+set_tests_properties(hil-smoke-tests PROPERTIES LABELS "domain;regression")
+
 option(HIL_REQUIRE_REPLAY_TESTS "Require Python for CLI integration tests" OFF)
 find_package(Python3 3.9 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
@@ -47,6 +50,12 @@ if(Python3_Interpreter_FOUND)
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cpp/tests/isa.py $<TARGET_FILE:hil-cpu>)
     add_test(NAME hil-replay-tests
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cpp/tests/replay.py $<TARGET_FILE:hil-sim>)
+    add_test(NAME hil-system
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cpp/tests/system.py
+                $<TARGET_FILE:hil-sim> $<TARGET_FILE:hil-cpu>)
+    set_tests_properties(hil-cpu-isa PROPERTIES LABELS "cpu;regression")
+    set_tests_properties(hil-replay-tests PROPERTIES LABELS "e2e;regression")
+    set_tests_properties(hil-system PROPERTIES LABELS "system;e2e")
 elseif(HIL_REQUIRE_REPLAY_TESTS)
     message(FATAL_ERROR "Replay tests require Python 3.9 or newer")
 endif()

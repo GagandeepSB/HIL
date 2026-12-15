@@ -49,7 +49,7 @@ public:
 class BenchRuntime {
 public:
     BenchRuntime(DomainProfile profile, RuntimeOptions options);
-    int run(HardwareBridge* bridge = nullptr);
+    int run(HardwareBridge* bridge = nullptr) const;
 
 private:
     DomainProfile profile_;

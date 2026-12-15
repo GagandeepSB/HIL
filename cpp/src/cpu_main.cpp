@@ -27,17 +27,23 @@ std::string row(const hil::rv32::Commit& e) {
 
 int main(int argc, char** argv) try {
     if (argc < 2 || std::string(argv[1]) == "--help") {
-        std::cout << "hil-cpu PROGRAM.hex [--check DUT.csv] [--limit N] [--miss-penalty N]\n";
+        std::cout << "hil-cpu PROGRAM.hex [--check DUT.csv] [--limit N] [--miss-penalty N] [--pipeline forwarding|interlocked]\n";
         return argc < 2 ? 1 : 0;
     }
     unsigned limit = 100000, penalty = 20;
+    auto pipeline = hil::rv32::Pipeline::Serial;
     std::ifstream dut;
     for (int i = 2; i < argc; ++i) {
         const std::string arg = argv[i];
         if (++i == argc) throw std::invalid_argument("missing value for " + arg);
         if (arg == "--limit") limit = number(argv[i]);
         else if (arg == "--miss-penalty") penalty = number(argv[i]);
-        else if (arg == "--check") {
+        else if (arg == "--pipeline") {
+            const std::string mode = argv[i];
+            if (mode == "forwarding") pipeline = hil::rv32::Pipeline::Forwarding;
+            else if (mode == "interlocked") pipeline = hil::rv32::Pipeline::Interlocked;
+            else throw std::invalid_argument("unknown pipeline mode");
+        } else if (arg == "--check") {
             dut.open(argv[i]);
             if (!dut) throw std::runtime_error("cannot open DUT trace");
         } else throw std::invalid_argument("unknown option: " + arg);
@@ -51,7 +57,7 @@ int main(int argc, char** argv) try {
     }
     if (!file.eof() || program.empty() || !limit) throw std::invalid_argument("invalid program or limit");
     hil::rv32::Core core(std::move(program));
-    hil::rv32::Timing timing(penalty);
+    hil::rv32::Timing timing(penalty, pipeline);
     auto emit = [&](const std::string& expected) {
         std::cout << expected << '\n';
         if (!dut.is_open()) return true;
@@ -78,6 +84,10 @@ int main(int argc, char** argv) try {
             std::cerr << "retired=" << timing.retired << " cycles=" << timing.cycles
                       << " misses=" << timing.misses << " mispredictions=" << timing.mispredictions
                       << " trap=" << e.trap << '\n';
+            if (pipeline != hil::rv32::Pipeline::Serial) {
+                std::cerr << "data_stalls=" << timing.data_stalls
+                          << " redirect_stalls=" << timing.redirect_stalls << '\n';
+            }
             return std::string(e.trap) == "breakpoint" ? 0 : 2;
         }
     }

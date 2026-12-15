@@ -19,7 +19,12 @@ Each domain profile declares:
 
 The SoC validation domain registry is the prerequisite layer for bring-up, mesh stress, and PnP. Bring-up should not invent one-off checks; it should consume these domain definitions and ask whether each prerequisite is ready.
 
+See the [lifecycle evidence guide](lifecycle.md) for phase-specific checks. The SoC profile includes firmware and supports an optional CPU domain. Automotive retains the original shared domain set.
+
 Current domains:
+
+- CPU (optional): retirement, stalls, utilization and backlog.
+- Firmware (SoC): GSP heartbeat and reset counters.
 
 - Reset: reset topology, warm/cold reset behavior, retention restore, reset storms.
 - Power Management: rails, DVFS, clock gating, thermal policy, low-power states.
@@ -155,7 +160,13 @@ pc,instruction,next_pc,rd,result,memory,address,bytes,data,trap
 - Trap is a dash or one of breakpoint, ecall, illegal, fetch-access, instruction-align, load-align, store-align, load-access and store-access. Trap rows keep the faulting PC, clear write effects and use instruction zero if fetch failed.
 - Supply `--check DUT.csv` to compare normalized rows, including the terminal event. The first difference reports how many instructions matched and prints both rows. Missing or extra events fail. Exit 0 requires EBREAK and a matching trace when supplied. Exit 1 means invalid input or an I/O error. Exit 2 means mismatch, step limit or an unexpected trap.
 
-The timing observer charges one cycle per retired instruction. A 16-entry direct-mapped data cache with 16-byte lines allocates on reads and writes. Each miss costs 20 extra cycles by default, configurable with `--miss-penalty`. A 16-entry one-bit conditional branch predictor starts at not taken. Each wrong prediction costs three extra cycles. The timing observer never controls architectural state. These costs illustrate sensitivity to latency and are uncalibrated.
+The default serial timing observer charges one cycle per retired instruction. A 16-entry direct-mapped data cache with 16-byte lines allocates on reads and writes. Each miss costs 20 extra cycles by default, configurable with `--miss-penalty`. A 16-entry one-bit conditional branch predictor starts at not taken. Each wrong prediction costs three extra cycles. The timing observer never controls architectural state. These costs illustrate sensitivity to latency and are uncalibrated.
+
+### In-order pipeline timing
+
+`--pipeline forwarding` and `--pipeline interlocked` schedule the same architectural commit stream through a five-stage, single-issue timing model. It charges four fill/drain cycles per nonempty program. Each source register waits until its producer is ready. Forwarding makes ALU values available at the next issue slot and loads after two slots. Interlocked mode waits three slots for writeback. The model treats store data as an execute-stage input. Blocking data-cache misses freeze issue and outstanding dependencies. A jump or branch misprediction delays the next retired instruction by two slots. Terminal traps do not retire or charge redirect slots. Reported cycles equal retirements plus fill/drain, data stalls, redirect stalls and miss penalties.
+
+This observer estimates timing from committed instructions. It does not execute speculative paths or implement an RTL pipeline. Architectural output must stay identical across all three modes.
 
 ### Coverage methodology
 

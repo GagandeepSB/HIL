@@ -10,6 +10,11 @@ import tempfile
 # Keep these narrowly targeted. A build failure, timeout or unrelated failing
 # test is an audit error, never evidence that a regression was detected.
 CASES = [
+    ("load-use-bypass", "rv32", "e.memory == 'R' ? 2 : 1", "1", "FAIL: test_pipeline"),
+    ("ignore-domain-errors", "src/lifecycle.py", "if evidence[case.errors] != 0:", "if False:",
+     "FAIL: test_all_domains"),
+    ("accept-incomplete-work", "src/lifecycle.py", "if evidence[case.completed] != evidence[case.attempted]:",
+     "if False:", "FAIL: test_all_domains"),
     ("wrong-add", "rv32", "a - b : a + rhs", "a - b : a - rhs", "FAIL: test_alu_oracle"),
     ("reset-keeps-pc", "rv32", "pc_ = 0;", "/* stale PC */", "reset PC, registers and RAM"),
     ("lost-x3-write", "rv32", "if (e.rd) registers_[e.rd] = e.result;",
@@ -32,7 +37,7 @@ CASES = [
 
 
 def audit(root):
-    if len({case[0] for case in CASES}) < 15:
+    if len({case[0] for case in CASES}) < 18:
         raise ValueError("Incomplete mutation suite")
     build = root / "build"
 

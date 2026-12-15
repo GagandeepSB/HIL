@@ -1,5 +1,6 @@
 #include "hil/rv32.hpp"
 
+#include <algorithm>
 #include <utility>
 
 namespace hil::rv32 {
@@ -131,10 +132,36 @@ Commit Core::step() {
     return e;
 }
 
+// In-order five-stage pipeline. Schedule only committed instructions, with
+// blocking misses and no wrong-path cache effects. Times are issue slots.
+void Timing::issue(const Commit& e) {
+    const Word op = e.instruction & 127;
+    const bool uses_a = op != 0x37 && op != 0x17 && op != 0x6f;
+    const bool uses_b = op == 0x33 || op == 0x23 || op == 0x63;
+    next_issue_ += pending_redirect_;
+    redirect_stalls += pending_redirect_;
+    pending_redirect_ = 0;
+    auto slot = next_issue_;
+    if (uses_a) slot = std::max(slot, ready_[(e.instruction >> 15) & 31]);
+    if (uses_b) slot = std::max(slot, ready_[(e.instruction >> 20) & 31]);
+    data_stalls += slot - next_issue_;
+    if (e.rd) {
+        const unsigned latency = pipeline_ == Pipeline::Interlocked ? 3 : (e.memory == 'R' ? 2 : 1);
+        ready_[e.rd] = slot + latency;
+    }
+    next_issue_ = slot + 1;
+    // Redirect costs are incurred only if a subsequent instruction issues.
+    cycles = next_issue_ + 4;
+    if (op == 0x6f || op == 0x67) {
+        pending_redirect_ = 2;
+    }
+}
+
 void Timing::observe(const Commit& e) {
     if (e.trap) return;
     ++retired;
-    ++cycles;
+    if (pipeline_ == Pipeline::Serial) ++cycles;
+    else issue(e);
     if (e.memory != '-') {
         const Word line = e.address / 16;
         auto& tag = tags_[line % tags_.size()];
@@ -142,13 +169,21 @@ void Timing::observe(const Commit& e) {
             tag = line + 1;
             ++misses;
             cycles += penalty_;
+            if (pipeline_ != Pipeline::Serial) {
+                // A blocking miss freezes all stages, including forwarding.
+                for (auto& ready : ready_) if (ready >= next_issue_) ready += penalty_;
+                next_issue_ += penalty_;
+            }
         }
     }
     if (e.branch) {
         auto& prediction = predictor_[(e.pc / 4) % predictor_.size()];
         if (prediction != e.taken) {
             ++mispredictions;
-            cycles += 3;
+            if (pipeline_ == Pipeline::Serial) cycles += 3;
+            else {
+                pending_redirect_ = 2;
+            }
         }
         prediction = e.taken;
     }

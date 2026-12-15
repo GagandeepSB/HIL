@@ -109,6 +109,28 @@ class Isa(unittest.TestCase):
         self.execute([0x04000063] + [0] * 15 + [0x00000463, 0, BREAK])
         self.assertIn("retired=2 cycles=5 misses=0 mispredictions=1 ", self.summary)
 
+    def test_pipeline(self):
+        def schedule(program, mode, cycles, data=0, redirects=0, penalty=0):
+            self.execute(program + [BREAK])
+            reference = self.trace
+            self.execute(program + [BREAK], "--pipeline", mode, "--miss-penalty", str(penalty))
+            self.assertEqual(self.trace, reference)
+            self.assertIn(f" cycles={cycles} ", self.summary)
+            self.assertIn(f"data_stalls={data} redirect_stalls={redirects}\n", self.summary)
+
+        dep = [immediate(1, 0, 1), immediate(2, 1, 1), immediate(3, 2, 1)]
+        schedule(dep, "forwarding", 7)
+        schedule(dep, "interlocked", 11, data=4)
+        # Both ALU inputs, store data and branch predicates must wait for a load.
+        for consumer in (immediate(2, 1, 1), 0x00100133, 0x00102023, 0x00101263):
+            schedule([0x00002083, consumer], "forwarding", 27, data=1, penalty=20)
+        schedule([0x00002083, immediate(3, 0, 1), immediate(2, 1, 0)], "forwarding", 7)
+        schedule([0x00002003, immediate(1, 0, 1)], "interlocked", 6)
+        for control in (0x0040006f, 0x00000263, 0x00400067):
+            schedule([control], "forwarding", 5)
+            schedule([control, immediate(1, 0, 2)], "forwarding", 8, redirects=2)
+        self.execute([BREAK], "--pipeline", "bogus", code=1)
+
     def test_traps(self):
         for invalid in [0xffffffff, 0x02001013, 0x02005013, 0x02000033, 0x40001033,
                         0x2063, 0x1067, 0x3003, 0x6003, 0x4023]:

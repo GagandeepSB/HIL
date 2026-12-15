@@ -279,7 +279,10 @@ BenchRuntime::BenchRuntime(DomainProfile profile, RuntimeOptions options)
     }
 }
 
-int BenchRuntime::run(HardwareBridge* bridge) {
+int BenchRuntime::run(HardwareBridge* bridge) const {
+    // Each replay owns its mutable signal, network and CPU state.
+    auto profile = profile_;
+    auto cpu = cpu_;
     if (bridge && options_.fast) throw std::invalid_argument("hardware bridge requires paced execution");
     using Clock = std::chrono::steady_clock;
     if (!std::isfinite(options_.hz) || options_.hz <= 0 ||
@@ -291,16 +294,16 @@ int BenchRuntime::run(HardwareBridge* bridge) {
     // Map nodes stay stable on insertion. Bind the ordered sampling, validation
     // and CSV views once, leaving inactive workload columns blank.
     TelemetryFrame frame;
-    SignalPlan signals(profile_, frame);
+    SignalPlan signals(profile, frame);
     WorkloadPlan plan;
     if (workload_) plan.apply(*workload_, frame, 0);
-    if (cpu_) {
-        for (const auto& counter : profile_.soc_domains.back().counters) frame.emplace(counter.name, 0);
+    if (cpu) {
+        for (const auto& counter : profile.soc_domains.back().counters) frame.emplace(counter.name, 0);
     }
     std::vector<std::string> names;
     std::vector<const double*> values;
     std::vector<RollingDetector> detectors;
-    for (const auto& channel : profile_.channels) {
+    for (const auto& channel : profile.channels) {
         names.push_back(channel.name);
         auto it = frame.find(channel.name);
         values.push_back(it == frame.end() ? nullptr : &it->second);
@@ -311,7 +314,7 @@ int BenchRuntime::run(HardwareBridge* bridge) {
         const double* value;
     };
     std::vector<std::vector<BoundCounter>> domains;
-    for (const auto& domain : profile_.soc_domains) {
+    for (const auto& domain : profile.soc_domains) {
         auto& counters = domains.emplace_back();
         for (const auto& counter : domain.counters) {
             if (!frame.count(counter.name)) throw std::invalid_argument("missing counter: " + counter.name);
@@ -326,12 +329,12 @@ int BenchRuntime::run(HardwareBridge* bridge) {
 
     std::optional<CsvTelemetrySink> csv;
     if (options_.write_csv) {
-        const auto path = std::filesystem::path(options_.telemetry_dir) / (profile_.key + "_cpp_telemetry.csv");
+        const auto path = std::filesystem::path(options_.telemetry_dir) / (profile.key + "_cpp_telemetry.csv");
         csv.emplace(path.string(), names);
     }
-    std::cout << profile_.name << " hz=" << options_.hz << " mode=" << (options_.fast ? "fast" : "paced")
+    std::cout << profile.name << " hz=" << options_.hz << " mode=" << (options_.fast ? "fast" : "paced")
               << " channels=" << names.size() << " workload=" << options_.workload_key << '\n';
-    std::vector<NetworkStats> stats(profile_.networks.size());
+    std::vector<NetworkStats> stats(profile.networks.size());
     std::mt19937 rng(4242);
     std::uint64_t completed = 0, warnings = 0, critical = 0, overruns = 0;
     const auto start = Clock::now();
@@ -349,11 +352,11 @@ int BenchRuntime::run(HardwareBridge* bridge) {
                 frame.at(input.first) = input.second;
             }
         }
-        if (cpu_) step_cpu(*cpu_, frame, period, plan.sample.intensity);
+        if (cpu) step_cpu(*cpu, frame, period, plan.sample.intensity);
         const double scale = 1 + 2 * plan.sample.intensity;
         const auto bytes = static_cast<std::size_t>(std::max(32.0, frame.size() * sizeof(double) * scale));
         for (std::size_t i = 0; i < stats.size(); ++i) {
-            auto& network = profile_.networks[i];
+            auto& network = profile.networks[i];
             network.account_traffic(bytes);
             stats[i] = network.stats();
         }
@@ -364,7 +367,7 @@ int BenchRuntime::run(HardwareBridge* bridge) {
         for (std::size_t i = 0; i < values.size(); ++i) {
             if (!values[i]) continue;
             const char* detail = "";
-            auto state = severity_for(profile_.channels[i].thresholds, *values[i], detail);
+            auto state = severity_for(profile.channels[i].thresholds, *values[i], detail);
             if (state == Severity::Nominal && detectors[i].anomaly(*values[i])) {
                 state = Severity::Warning;
                 detail = "rolling statistical anomaly";
@@ -381,7 +384,7 @@ int BenchRuntime::run(HardwareBridge* bridge) {
                 const auto state = severity_for(*counter.spec, *counter.value, detail);
                 severity = std::max(state, severity);
                 if (state == Severity::Critical) {
-                    if (!critical || time_s >= next_log) std::cout << "domain-critical domain=" << profile_.soc_domains[i].name << '\n';
+                    if (!critical || time_s >= next_log) std::cout << "domain-critical domain=" << profile.soc_domains[i].name << '\n';
                     break;
                 }
             }
@@ -389,7 +392,7 @@ int BenchRuntime::run(HardwareBridge* bridge) {
         ++completed;
         warnings += severity == Severity::Warning;
         critical += severity == Severity::Critical;
-        const auto& actions = profile_.safety_policy[severity];
+        const auto& actions = profile.safety_policy[severity];
         if (bridge) bridge->write_outputs(cycle, severity, actions);
         if (csv) csv->write_row(cycle, time_s, severity, values, actions, stats);
         if (time_s >= next_log || (severity == Severity::Critical && critical == 1)) {

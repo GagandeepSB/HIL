@@ -266,6 +266,22 @@ DomainProfile build_soc_gpu_profile() {
         {"persist-crashdump", "bench-udp-telemetry", 1},
     };
 
+    // Reuse the measured GSP channels without adding synthetic evidence.
+    SoCDomain firmware;
+    firmware.type = SoCDomainType::Firmware;
+    firmware.name = "firmware";
+    firmware.mission = "Monitor firmware progress and recovery after handoff.";
+    firmware.owners = {"platform-firmware"};
+    firmware.dependencies = {"reset", "ubox", "memory"};
+    firmware.counters = {
+        {"gsp_heartbeat_ms", "ms", 0, 60, {}, 95, {}, 150},
+        {"gpu_reset_count", "count", 0, 0, {}, 1, {}, 3},
+    };
+    firmware.checks = {
+        {"firmware-progress", "Check heartbeat and unexpected resets.",
+         {"gsp_heartbeat_ms", "gpu_reset_count"}, {"heartbeat_timeout", "reset_loop"}, false},
+    };
+    profile.soc_domains.push_back(std::move(firmware));
     filter_workloads_for_profile(profile);
     materialize_domain_telemetry(profile);
     add_workload_channels(profile);

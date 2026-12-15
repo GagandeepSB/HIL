@@ -41,10 +41,12 @@ class ReplayTests(unittest.TestCase):
             self.assertEqual(report["profile"], profile)
             self.assertEqual(report["summary"]["workloads"], len(expected[profile]))
             self.assertEqual({w["key"]: w["phases"] for w in report["workloads"]}, expected[profile])
-            self.assertEqual(len(report["domains"]), 15)
-            self.assertEqual({d["name"] for d in report["domains"]}, {
+            domains = {
                 "reset", "power-management", "memory", "fabric", "coherency", "concurrency",
-                "hsio", "hiop", "ubox", "ras", "accelerator", "security", "pnp", "emulation", "telemetry"})
+                "hsio", "hiop", "ubox", "ras", "accelerator", "security", "pnp", "emulation", "telemetry"}
+            if profile == "soc-gpu":
+                domains.add("firmware")
+            self.assertCountEqual([d["name"] for d in report["domains"]], domains)
             for workload in report["workloads"]:
                 key = workload["key"]
                 covered.add(key)

@@ -1,0 +1,22 @@
+{
+  "phase": "platform", "source": "fixture", "target": "example-system", "run_id": "demo-3",
+  "domains": {
+    "cpu": {"threads_started": 32, "threads_completed": 32, "deadline_misses": 0, "max_run_queue_ms": 5},
+    "hsio": {"io_submissions": 1, "verified_completions": 1, "fatal_link_errors": 0, "events": [["suspend","resume","enumerate","io_complete"]]},
+    "memory": {"buffers_submitted": 32, "verified_buffers": 32, "data_mismatches": 0, "sustained_bandwidth_gbps": 380},
+    "concurrency": {"jobs_submitted": 64, "jobs_completed": 64, "deadline_misses": 0, "peak_simultaneous_agents": 3},
+    "ras": {"reported_faults": 1, "matched_os_records": 1, "lost_dumps": 0, "events": [["fault","notify","persist","recover"]]},
+    "ubox": {"saved_registers": 32, "restored_registers": 32, "ownership_errors": 0},
+    "hiop": {"driver_binds": 1, "ownership_acks": 1, "lost_msi": 0, "events": [["firmware_release","driver_claim","interrupt"]]},
+    "coherency": {"dma_writes": 64, "cpu_verified_reads": 64, "stale_reads": 0},
+    "firmware": {"failed_update_trials": 1, "successful_rollbacks": 1, "boot_failures": 0, "events": [["update","reject","rollback","ready"]]},
+    "fabric": {"qos_classes": 4, "classes_making_progress": 4, "starvation_events": 0},
+    "power-management": {"suspend_requests": 1, "resume_completions": 1, "device_losses": 0, "events": [["suspend","low_power","resume","devices_ready"]]},
+    "reset": {"reboot_requests": 4, "os_ready_events": 4, "missing_devices": 0},
+    "accelerator": {"preempt_requests": 15, "resumed_contexts": 15, "queue_timeouts": 0, "max_preemption_us": 340},
+    "security": {"cross_tenant_attempts": 24, "denied_accesses": 24, "isolation_failures": 0},
+    "pnp": {"workload_windows": 12, "completed_windows": 12, "thermal_shutdowns": 0, "sustained_perf_drop_pct": 9},
+    "emulation": {"golden_checkpoints": 10, "system_matches": 10, "ordering_errors": 0},
+    "telemetry": {"crash_triggers": 1, "complete_bundles": 1, "overruns": 0, "events": [["pretrigger","fault","posttrigger","flush"]]}
+  }
+}
