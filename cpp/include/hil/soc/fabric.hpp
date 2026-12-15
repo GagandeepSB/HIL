@@ -1,4 +1,5 @@
 #pragma once
+#include "memory.hpp"
 #include "events.hpp"
 #include <deque>
 #include <optional>
@@ -9,8 +10,9 @@ struct Request {
     unsigned core;
     bool write = false;
     bool expedited = false;
+    Ecc ecc = Ecc::clean;
 };
-enum class Status { completed, full, lost };
+enum class Status { completed, full, lost, uncorrectable, poisoned };
 struct Response {
     Request request;
     Tick finished;

@@ -1,4 +1,5 @@
 #pragma once
+#include "ras.hpp"
 #include "power.hpp"
 #include "watchdog.hpp"
 #include "mesh.hpp"
@@ -16,14 +17,16 @@ struct Config {
     MemoryTiming dram;
     Tick timeout = 0, reboot = 10000;
     std::optional<Thermal> thermal;
+    Tick scrub = 10000;
 };
 
 class System {
-    enum class Stage { access, arrival, delivered, route, retire, feed, expire, reboot };
+    enum class Stage { report, scrub, access, arrival, delivered, route, retire, feed, expire, reboot };
     struct Event { Stage stage; Request r; unsigned tile = 0; };
     Config cfg_;
     Timeline<Event> clock_;
     Fabric fabric_;
+    Ras ras_;
     Firmware fw_;
     Mesh mesh_;
     Coherence coherence_;
@@ -52,6 +55,10 @@ class System {
     void execute(Request r, bool snoop = true) {
         auto& core = cores_[r.core];
         Tick now = clock_.now();
+        if (ras_.poisoned.count(r.line)) {
+            finish(r, Status::poisoned);
+            return;
+        }
         if (snoop) {
             unsigned peers = Coherence::invalidate(cores_,r);
             if (peers) {
@@ -59,8 +66,11 @@ class System {
                 return;
             }
         }
-        Tick data = core.l1.has(r.line) ? after(now,1) :
-                    core.l2.has(r.line) ? after(now,5) : ram_.access(now,r.line);
+        bool bypass = r.ecc != Ecc::clean;
+        Tick data = !bypass && core.l1.has(r.line) ? after(now,1) :
+                    !bypass && core.l2.has(r.line) ? after(now,5) : ram_.access(now,r.line,r.ecc);
+        if (bypass) clock_.schedule(data,{Stage::report,r});
+        if (r.ecc == Ecc::fatal) return;
         // A sampled dependent kernel repeated 10k times at 1 GHz.
         Core kernel;
         kernel.op(1,0,0,4);
@@ -74,6 +84,20 @@ class System {
     void handle(Event event) {
         auto r = event.r;
         switch (event.stage) {
+        case Stage::report:
+            ras_.report(r.line,r.ecc);
+            if (r.ecc == Ecc::fatal) {
+                for (auto& core : cores_) {
+                    core.l1.invalidate(r.line);
+                    core.l2.invalidate(r.line);
+                }
+                clock_.schedule(after(clock_.now(),cfg_.scrub),{Stage::scrub,r});
+                finish(r,Status::uncorrectable);
+            }
+            break;
+        case Stage::scrub:
+            ras_.scrub(r.line);
+            break;
         case Stage::access:
             execute(r,false);
             break;
@@ -115,6 +139,7 @@ public:
         if (cfg.thermal) power_.assign(cfg.cores,Power(*cfg.thermal));
         if (cfg.timeout) clock_.schedule(fw_.feed(0), {Stage::expire,{}});
     }
+    const Ras& ras() const { return ras_; }
     Tick resets() const { return fw_.resets(); }
     void heartbeat(Tick time) {
         if (!cfg_.timeout) throw std::logic_error("disabled watchdog");

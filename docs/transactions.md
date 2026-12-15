@@ -19,3 +19,5 @@ Requests route from the core tile to the service tile (0) across a four-column X
 Set Config.timeout and Config.reboot (ns) and schedule heartbeat events through System.heartbeat. A missed feed pauses new grants during a firmware reboot. Already issued hardware work drains. Reboot rearms the deadline, stale expiry events are ignored and simultaneous events use timeline order. Zero timeout disables monitoring.
 
 Optional Config.thermal enables per-core first-order RC heating and cooling. Idle dissipates no dynamic power. At kernel boundaries a hot core halves frequency until it cools below the lower threshold. Slow active power is 40% of nominal. No package coupling or measured constants are assumed.
+
+Set Request.ecc to force a DRAM transaction even for a cached line. Correction adds latency and reports at data return. An uncorrectable return invalidates all copies and fails the transaction. Requests reaching the poisoned line before the timed scrub fail while other lines keep serving. Scrub models successful restoration from an assumed redundant copy. Inspect System.ras() for counts and currently poisoned lines.
