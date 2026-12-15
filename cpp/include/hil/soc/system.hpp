@@ -1,4 +1,5 @@
 #pragma once
+#include "mesh.hpp"
 #include "coherence.hpp"
 #include <utility>
 #include "events.hpp"
@@ -14,11 +15,12 @@ struct Config {
 };
 
 class System {
-    enum class Stage { access, arrival, delivered, retire };
-    struct Event { Stage stage; Request r; };
+    enum class Stage { access, arrival, delivered, route, retire };
+    struct Event { Stage stage; Request r; unsigned tile = 0; };
     Config cfg_;
     Timeline<Event> clock_;
     Fabric fabric_;
+    Mesh mesh_;
     Coherence coherence_;
     Memory ram_;
     std::vector<Core> cores_;
@@ -73,7 +75,12 @@ class System {
         case Stage::delivered:
             sending_ = false;
             if (clock_.now() - cfg_.link < cfg_.down_until) finish(r,Status::lost);
-            else execute(r);
+            else clock_.schedule(clock_.now(), {Stage::route,r,r.core});
+            break;
+        case Stage::route:
+            if (event.tile == 0) execute(r);
+            else clock_.schedule(mesh_.hop(clock_.now(),event.tile,0,r.expedited),
+                                 {Stage::route,r,mesh_.next(event.tile,0)});
             break;
         case Stage::retire:
             cores_[r.core].l1.fill(r.line);

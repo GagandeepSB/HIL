@@ -13,3 +13,5 @@ Run `build/hil-soc 4 1000 trace.csv` for four cores and one second. Append `down
 This is an opt-in timing experiment. A transaction is not a measured token or a full instruction trace. The existing hil-sim telemetry and hil-cpu ISA paths remain separate.
 
 Coherence is conservative and timing-only. A grant reserves the line until retirement or failure, even for reads. A writer invalidates matching copies at both cache levels, paying 12 ns per responding peer. Private caches store tags only. This models exclusive ownership at write retirement without dirty data, atomics or ISA memory-order semantics.
+
+Requests route from the core tile to the service tile (0) across a four-column XY mesh. Each directed hop takes 5 ns and occupies its lane for 2 ns. Two credits return after 12 ns. An expedited traffic class gets a dedicated lane. Contending arrivals reserve in event order. Only request travel is modeled.
