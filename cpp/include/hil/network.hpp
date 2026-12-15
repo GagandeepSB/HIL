@@ -51,12 +51,14 @@ public:
     void configure_latency(double base_us, double jitter_us);
     void inject_fault(FaultMode mode);
     void publish(NetworkMessage message);
+    void account_traffic(std::size_t payload_bytes);
     std::vector<NetworkMessage> drain();
     NetworkStats stats() const;
     std::string name() const;
     BusType type() const;
 
 private:
+    void transmit(NetworkMessage& message);
     std::string name_;
     BusType type_;
     double bandwidth_mbps_;

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List
-import statistics
+import math
 from collections import deque
 
 
@@ -24,23 +24,38 @@ class MonitorResult:
 
 class RollingAnomalyDetector:
     def __init__(self, window_size: int = 25, threshold_sigma: float = 4.0) -> None:
+        if window_size < 1 or not math.isfinite(threshold_sigma) or threshold_sigma <= 0:
+            raise ValueError("invalid rolling detector")
         self.buffer = deque(maxlen=window_size)
         self.threshold_sigma = threshold_sigma
+        self.mean = self.m2 = 0.0
+        self.updates = 0
 
     def analyze(self, reading: float) -> bool:
-        buffer_limit = self.buffer.maxlen
-        if buffer_limit is not None and len(self.buffer) < buffer_limit:
+        if not math.isfinite(reading):
+            return True
+        n = len(self.buffer)
+        if n < self.buffer.maxlen:
             self.buffer.append(reading)
+            delta = reading - self.mean
+            self.mean += delta / (n + 1)
+            self.m2 += delta * (reading - self.mean)
             return False
-        
-        mean = statistics.mean(self.buffer)
-        stdev = statistics.stdev(self.buffer) if len(self.buffer) > 1 else 0.1
-        stdev = max(stdev, 0.001)
-        
-        if abs(reading - mean) > (self.threshold_sigma * stdev):
+
+        variance = self.m2 / (n - 1) if n > 1 else 0.01
+        if abs(reading - self.mean) > self.threshold_sigma * math.sqrt(max(1e-6, variance)):
             return True
 
+        old = self.buffer[0]
         self.buffer.append(reading)
+        previous = self.mean
+        self.mean += (reading - old) / n
+        self.m2 += (reading - old) * ((reading - self.mean) + (old - previous))
+        self.updates += 1
+        if self.updates == n:
+            self.updates = 0
+            self.mean = math.fsum(self.buffer) / n
+            self.m2 = math.fsum((x - self.mean) ** 2 for x in self.buffer)
         return False
 
 
@@ -97,6 +112,8 @@ class HILMonitor:
         return MonitorResult(aggregate, channel_statuses, actions)
 
     def _threshold_state(self, spec: ChannelSpec, value: float) -> tuple[str, str]:
+        if not math.isfinite(value):
+            return "CRITICAL", "non-finite sample"
         if spec.critical_min is not None and value < spec.critical_min:
             return "CRITICAL", f"below critical minimum {spec.critical_min:g} {spec.units}"
         if spec.critical_max is not None and value > spec.critical_max:

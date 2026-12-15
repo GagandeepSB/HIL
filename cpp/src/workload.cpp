@@ -329,6 +329,11 @@ std::vector<WorkloadCoverageIssue> validate_workload_coverage(
                 issues.push_back({workload.key, "network", network});
             }
         }
+        for (const auto& pressure : workload.steady_state_pressure) {
+            if (domains.find(pressure.first) == domains.end()) {
+                issues.push_back({workload.key, "steady-domain", pressure.first});
+            }
+        }
         for (const auto& phase : workload.phases) {
             for (const auto& pressure : phase.domain_pressure) {
                 if (domains.find(pressure.first) == domains.end()) {

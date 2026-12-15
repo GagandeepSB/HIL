@@ -9,7 +9,7 @@ on:
 
 jobs:
   cpp:
-    name: C++ build and smoke test
+    name: Software unit, domain, regression and system tests
     strategy:
       fail-fast: false
       matrix:
@@ -19,32 +19,52 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHIL_REQUIRE_REPLAY_TESTS=ON
 
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: Run CTest
-        run: ctest --test-dir build --build-config Release --output-on-failure
+      - name: Run software suites and record test evidence
+        run: ctest --test-dir build --build-config Release --output-on-failure --no-tests=error --output-junit software.xml
 
-      - name: Run SoC/GPU customer workload
+      - name: Exercise lifecycle fixtures without claiming hardware results
         shell: bash
         run: |
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            ./build/Release/hil-sim.exe soc-gpu --workload llm-inference --cycles 10 --hz 1000 --no-stop
-          else
-            ./build/hil-sim soc-gpu --workload llm-inference --cycles 10 --hz 1000 --no-stop
-          fi
+          for phase in pre-silicon post-silicon platform; do
+            python src/lifecycle.py "$phase" --fixture --evidence "examples/lifecycle/$phase.json" > "fixture-$phase.json"
+          done
 
-      - name: Run automotive customer workload
+      - name: Benchmark deterministic replay
         shell: bash
         run: |
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            ./build/Release/hil-sim.exe automotive --workload autonomous-perception --cycles 10 --hz 1000 --no-stop
-          else
-            ./build/hil-sim automotive --workload autonomous-perception --cycles 10 --hz 1000 --no-stop
-          fi
+          binary=./build/hil-sim
+          if [[ "$RUNNER_OS" == "Windows" ]]; then binary=./build/Release/hil-sim.exe; fi
+          python tools/benchmark.py "$binary" --repeats 3 > benchmark.json
+          cat benchmark.json
+          cpu=./build/hil-cpu
+          if [[ "$RUNNER_OS" == "Windows" ]]; then cpu=./build/Release/hil-cpu.exe; fi
+          "$cpu" examples/sum.hex > cpu-trace.csv
+          python tools/cpu_sweep.py "$binary" --cores 2 8 --width 4 > cpu-sweep.csv
+          "$binary" soc-gpu --fast --cpu --workload llm-inference --cycles 500 --no-stop
+          "$binary" automotive --fast --workload autonomous-perception --cycles 500 --no-stop
+
+      - name: Upload validation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.os }}
+          path: |
+            build/software.xml
+            fixture-*.json
+            benchmark.json
+            cpu-sweep.csv
+            cpu-trace.csv
+            logs/*.csv
+          if-no-files-found: error
 
       - name: Upload C++ build artifact
         uses: actions/upload-artifact@v4
@@ -52,13 +72,67 @@ jobs:
           name: hil-sim-${{ matrix.os }}
           path: |
             build/hil-sim
+            build/hil-cpu
+            build/Release/hil-cpu.exe
             build/hil-smoke-tests
             build/Release/hil-sim.exe
             build/Release/hil-smoke-tests.exe
-          if-no-files-found: ignore
+          if-no-files-found: error
+
+  sanitizers:
+    name: Address and undefined behavior sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run instrumented software tests
+        env:
+          UBSAN_OPTIONS: halt_on_error=1
+        run: |
+          cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DHIL_REQUIRE_REPLAY_TESTS=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie" -DCMAKE_EXE_LINKER_FLAGS=-no-pie
+          cmake --build build-san --parallel 3
+          ctest --test-dir build-san --output-on-failure --no-tests=error
+
+  mutation-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify targeted regressions fail their tests
+        run: python tools/mutation_audit.py > mutation-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-results
+          path: mutation-results.json
+          if-no-files-found: error
+
+  cpu-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect CPU coverage
+        run: |
+          cmake -S . -B build-cov -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=--coverage -DHIL_REQUIRE_REPLAY_TESTS=ON
+          cmake --build build-cov --parallel
+          ctest --test-dir build-cov --output-on-failure --no-tests=error
+          cd build-cov
+          gcov -b CMakeFiles/hil_core.dir/cpp/src/{cpu,rv32}.cpp.gcno > coverage.txt
+          python ../tools/check_cpu_coverage.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpu-coverage
+          path: |
+            build-cov/coverage.txt
+            build-cov/cpu.cpp.gcov
+            build-cov/rv32.cpp.gcov
+            build-cov/cpu-coverage.json
+          if-no-files-found: error
 
   python:
-    name: Python simulator smoke test
+    name: Python simulator and lifecycle validator
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -71,6 +145,9 @@ jobs:
 
       - name: Compile Python sources
         run: python -m compileall main.py src
+
+      - name: Test detector, replay, bridge and lifecycle contracts
+        run: python -m unittest discover -s tests
 
       - name: Run SoC/GPU Python profile
         run: python main.py soc-gpu --cycles 5 --hz 1000

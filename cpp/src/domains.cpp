@@ -134,9 +134,18 @@ void filter_workloads_for_profile(DomainProfile& profile) {
 
 double SignalModel::read(Seconds time_s, std::uint64_t cycle) {
     static thread_local std::mt19937 rng(4242);
+    return apply_fault(sample(time_s, rng), cycle);
+}
+
+double SignalModel::sample(Seconds time_s, std::mt19937& rng) const {
     std::uniform_real_distribution<double> noise(-noise_amplitude, noise_amplitude);
 
     double value = nominal(time_s) + noise(rng);
+    if (fault == FaultMode::ClockSkew) value = nominal(time_s + 0.25) + noise(rng);
+    return value;
+}
+
+double SignalModel::apply_fault(double value, std::uint64_t cycle) {
     switch (fault) {
         case FaultMode::Stuck:
             return last_value;
@@ -148,9 +157,6 @@ double SignalModel::read(Seconds time_s, std::uint64_t cycle) {
             break;
         case FaultMode::Drift:
             value += static_cast<double>(cycle) * 0.012;
-            break;
-        case FaultMode::ClockSkew:
-            value = nominal(time_s + 0.25) + noise(rng);
             break;
         case FaultMode::MemoryPoison:
             value += (cycle % 8 == 0) ? 99.0 : 0.0;
@@ -260,6 +266,22 @@ DomainProfile build_soc_gpu_profile() {
         {"persist-crashdump", "bench-udp-telemetry", 1},
     };
 
+    // Reuse the measured GSP channels without adding synthetic evidence.
+    SoCDomain firmware;
+    firmware.type = SoCDomainType::Firmware;
+    firmware.name = "firmware";
+    firmware.mission = "Monitor firmware progress and recovery after handoff.";
+    firmware.owners = {"platform-firmware"};
+    firmware.dependencies = {"reset", "ubox", "memory"};
+    firmware.counters = {
+        {"gsp_heartbeat_ms", "ms", 0, 60, {}, 95, {}, 150},
+        {"gpu_reset_count", "count", 0, 0, {}, 1, {}, 3},
+    };
+    firmware.checks = {
+        {"firmware-progress", "Check heartbeat and unexpected resets.",
+         {"gsp_heartbeat_ms", "gpu_reset_count"}, {"heartbeat_timeout", "reset_loop"}, false},
+    };
+    profile.soc_domains.push_back(std::move(firmware));
     filter_workloads_for_profile(profile);
     materialize_domain_telemetry(profile);
     add_workload_channels(profile);

@@ -4,10 +4,13 @@ import math
 import time
 
 from src.domains import HILProfile, available_profiles, profile_factory
+from src.hardware import NullHardwareBridge
 from src.logger import AsyncTelemetryLogger
 
 
-async def run_profile(profile: HILProfile, cycles: int, hz: float) -> None:
+async def run_profile(profile: HILProfile, cycles: int, hz: float, fast: bool = False) -> None:
+    if fast and not isinstance(profile.hardware, NullHardwareBridge):
+        raise ValueError("Fast replay requires simulated I/O")
     if not math.isfinite(hz) or hz <= 0:
         raise ValueError("Control-loop frequency (--hz) must be finite and greater than zero")
 
@@ -31,11 +34,11 @@ async def run_profile(profile: HILProfile, cycles: int, hz: float) -> None:
                     sensor.inject_fault(event.mode)
                     print(f"[fault] cycle={cycle} channel={event.channel} mode={event.mode}")
 
-            elapsed_s = time.perf_counter() - start
+            elapsed_s = cycle / hz if fast else time.perf_counter() - start
             frame = {sensor.name: sensor.read(elapsed_s) for sensor in profile.sensors}
             frame.update(profile.hardware.read_inputs(frame.keys()))
             result = profile.monitor.analyze(frame)
-            await logger.log(frame, result.state, result.actions)
+            await logger.log(frame, result.state, result.actions, elapsed_s if fast else None)
 
             if cycle % max(1, int(hz)) == 0 or result.state == "CRITICAL":
                 worst = _worst_channel(result.channels)
@@ -46,15 +49,16 @@ async def run_profile(profile: HILProfile, cycles: int, hz: float) -> None:
                 print("[shutdown] critical HIL condition reached")
                 break
 
-            await asyncio.sleep(period_s)
-    
+            if not fast:
+                await asyncio.sleep(max(0, start + (cycle + 1) * period_s - time.perf_counter()))
+            elif cycle % 128 == 0:
+                await asyncio.sleep(0)
+            if worker_task.done():
+                await worker_task
+
     finally:
-        await logger.queue.join()
-        worker_task.cancel()
-        try:
-            await worker_task
-        except asyncio.CancelledError:
-            pass
+        await logger.queue.put(None)
+        await worker_task
         print(f"Simulation complete. Telemetry: logs/{profile.key}_telemetry.csv")
 
 
@@ -72,7 +76,7 @@ def _worst_channel(channels) -> str:
 def _critical_outputs(outputs: dict[str, float]) -> dict[str, float]:
     safe_outputs = dict(outputs)
     for name in safe_outputs:
-        if "enable" in name or "contactor" in name:
+        if "enable" in name or "contactor" in name or name == "torque_command_nm":
             safe_outputs[name] = 0.0
         if "fault" in name or "reset" in name:
             safe_outputs[name] = 1.0
@@ -95,7 +99,10 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Enable Raspberry Pi hardware bridge when Pi libraries are available",
     )
+    parser.add_argument("--fast", action="store_true", help="Run fixed-step simulation without sleeping")
     args = parser.parse_args()
+    if args.fast and args.raspberry_pi:
+        parser.error("--fast requires simulated I/O")
     if not math.isfinite(args.hz) or args.hz <= 0:
         parser.error("--hz must be finite and greater than zero")
     if args.cycles < 0:
@@ -105,4 +112,4 @@ def parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
     args = parse_args()
-    asyncio.run(run_profile(profile_factory(args.profile, args.raspberry_pi), args.cycles, args.hz))
+    asyncio.run(run_profile(profile_factory(args.profile, args.raspberry_pi), args.cycles, args.hz, args.fast))

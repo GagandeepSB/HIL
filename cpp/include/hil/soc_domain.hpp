@@ -10,6 +10,8 @@
 namespace hil {
 
 enum class SoCDomainType {
+    Cpu,
+    Firmware,
     Hsio,
     Memory,
     Concurrency,

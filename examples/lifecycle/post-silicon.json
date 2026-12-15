@@ -1,0 +1,22 @@
+{
+  "phase": "post-silicon", "source": "fixture", "target": "example-board", "run_id": "demo-2",
+  "domains": {
+    "cpu": {"enabled_cores": 2, "signature_matches": 2, "unexpected_traps": 0, "events": [["reset","first_fetch","signature"],["reset","first_fetch","signature"]]},
+    "hsio": {"lanes_enabled": 16, "lanes_trained": 16, "link_flaps": 0, "min_eye_margin_mv": 32},
+    "memory": {"cold_boots": 10, "training_passes": 10, "uncorrectable_ecc": 0},
+    "concurrency": {"interrupts_sent": 1000, "interrupts_serviced": 1000, "missed_deadlines": 0, "max_irq_latency_us": 150},
+    "ras": {"single_bit_injections": 12, "corrected_reads": 12, "uncorrectable_ecc": 0, "max_ras_interrupt_us": 120},
+    "ubox": {"fuse_words_expected": 64, "fuse_words_matched": 64, "crc_errors": 0},
+    "hiop": {"mailbox_requests": 32, "valid_replies": 32, "timeouts": 0, "max_doorbell_us": 55},
+    "coherency": {"core_handoffs": 512, "verified_lines": 512, "stale_lines": 0},
+    "firmware": {"forced_timeouts": 1, "heartbeat_recoveries": 1, "reset_loops": 0, "max_heartbeat_ms": 40, "events": [["heartbeat","timeout","restart","heartbeat"]]},
+    "fabric": {"routes_expected": 64, "routes_reached": 64, "decode_errors": 0, "max_noc_latency_ns": 110},
+    "power-management": {"opp_changes": 8, "locked_opps": 8, "pll_unlocks": 0, "max_rail_droop_mv": 30},
+    "reset": {"warm_resets": 5, "retained_signatures": 5, "unexpected_resets": 0, "max_release_skew_ns": 10},
+    "accelerator": {"kernel_launches": 10, "matching_digests": 10, "mmu_faults": 0},
+    "security": {"invalid_images": 2, "rejected_images": 2, "unauthorized_entries": 0},
+    "pnp": {"idle_entries": 8, "successful_wakes": 8, "wake_timeouts": 0, "max_wake_us": 60},
+    "emulation": {"reference_vectors": 50, "silicon_matches": 50, "trace_drops": 0},
+    "telemetry": {"sync_pulses": 100, "paired_samples": 100, "lost_samples": 0, "max_abs_skew_us": 11}
+  }
+}

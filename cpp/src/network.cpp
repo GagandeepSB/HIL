@@ -25,6 +25,17 @@ void VirtualNetwork::inject_fault(FaultMode mode) {
 }
 
 void VirtualNetwork::publish(NetworkMessage message) {
+    transmit(message);
+    if (!message.dropped) queue_.push_back(std::move(message));
+}
+
+void VirtualNetwork::account_traffic(std::size_t payload_bytes) {
+    NetworkMessage message;
+    message.payload_bytes = payload_bytes;
+    transmit(message);
+}
+
+void VirtualNetwork::transmit(NetworkMessage& message) {
     std::uniform_real_distribution<double> unit(0.0, 1.0);
     std::uniform_real_distribution<double> jitter(-jitter_us_, jitter_us_);
 
@@ -47,7 +58,6 @@ void VirtualNetwork::publish(NetworkMessage message) {
     const double bus_capacity_bits_per_ms = bandwidth_mbps_ * 1000.0;
     stats_.utilization_pct = std::min(100.0, stats_.utilization_pct * 0.92 + (payload_bits / bus_capacity_bits_per_ms) * 8.0);
     stats_.avg_latency_us = stats_.avg_latency_us * 0.92 + message.latency_us * 0.08;
-    queue_.push_back(std::move(message));
 }
 
 std::vector<NetworkMessage> VirtualNetwork::drain() {
