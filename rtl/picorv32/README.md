@@ -4,6 +4,8 @@
 
 This pre-silicon bench runs a synthesizable RV32I processor in Icarus Verilog and compares its architectural effects to the independent C++ interpreter. No FPGA is required.
 
+![Program forks to independent RTL and C++ implementations before comparison](../../docs/figures/rtl.svg)
+
 ## Run from the repository root
 
 Install Icarus Verilog (including `vvp`), Python 3.9+, CMake and a C++17 compiler. On Debian or Ubuntu the simulator package is `iverilog`.

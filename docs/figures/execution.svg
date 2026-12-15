@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 510" role="img">
+<title>HIL execution paths and their evidence</title>
+<defs>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#273950"/></pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path fill="#91a9c3" d="M0 0L10 5L0 10Z"/></marker>
+</defs>
+<rect width="1080" height="510" rx="20" fill="#0c1728"/>
+<rect width="1080" height="510" rx="20" fill="url(#grid)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="36" y="46" font-size="17" font-weight="700" fill="#65e4ce">01   /   BENCH REPLAY</text>
+<rect x="36" y="63" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="36" y="81" width="4" height="52" rx="2" fill="#65e4ce"/>
+<text x="54" y="99" font-size="23" font-weight="700" fill="#65e4ce">Profile + workload</text>
+<text x="54" y="128" font-size="18" font-weight="400" fill="#d4e0ee">Signals · faults · bridge</text>
+<rect x="388" y="63" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="388" y="81" width="4" height="52" rx="2" fill="#65e4ce"/>
+<text x="406" y="99" font-size="23" font-weight="700" fill="#65e4ce">hil-sim</text>
+<text x="406" y="128" font-size="18" font-weight="400" fill="#d4e0ee">Sample → check → act</text>
+<path d="M341 107h43" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<rect x="740" y="63" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="740" y="81" width="4" height="52" rx="2" fill="#65e4ce"/>
+<text x="758" y="99" font-size="23" font-weight="700" fill="#65e4ce">Telemetry</text>
+<text x="758" y="128" font-size="18" font-weight="400" fill="#d4e0ee">Severity · actions · CSV</text>
+<path d="M693 107h43" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<text x="36" y="204" font-size="17" font-weight="700" fill="#8dbfff">02   /   TRANSACTION TIMING</text>
+<rect x="36" y="221" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="36" y="239" width="4" height="52" rx="2" fill="#8dbfff"/>
+<text x="54" y="257" font-size="23" font-weight="700" fill="#8dbfff">Synthetic requests</text>
+<text x="54" y="286" font-size="18" font-weight="400" fill="#d4e0ee">Issue time · core · line</text>
+<rect x="388" y="221" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="388" y="239" width="4" height="52" rx="2" fill="#8dbfff"/>
+<text x="406" y="257" font-size="23" font-weight="700" fill="#8dbfff">hil-soc</text>
+<text x="406" y="286" font-size="18" font-weight="400" fill="#d4e0ee">Fabric → memory → core</text>
+<path d="M341 265h43" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<rect x="740" y="221" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="740" y="239" width="4" height="52" rx="2" fill="#8dbfff"/>
+<text x="758" y="257" font-size="23" font-weight="700" fill="#8dbfff">Terminal events</text>
+<text x="758" y="286" font-size="18" font-weight="400" fill="#d4e0ee">Latency · failures · backlog</text>
+<path d="M693 265h43" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<text x="36" y="362" font-size="17" font-weight="700" fill="#f8c67b">03   /   INSTRUCTION CHECKING</text>
+<rect x="36" y="379" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="36" y="397" width="4" height="52" rx="2" fill="#f8c67b"/>
+<text x="54" y="415" font-size="23" font-weight="700" fill="#f8c67b">RV32I program</text>
+<text x="54" y="444" font-size="18" font-weight="400" fill="#d4e0ee">Instruction words · PC 0</text>
+<rect x="388" y="379" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="388" y="397" width="4" height="52" rx="2" fill="#f8c67b"/>
+<text x="406" y="415" font-size="23" font-weight="700" fill="#f8c67b">hil-cpu</text>
+<text x="406" y="444" font-size="18" font-weight="400" fill="#d4e0ee">Interpreter + trace check</text>
+<path d="M341 423h43" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<rect x="740" y="379" width="304" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="740" y="397" width="4" height="52" rx="2" fill="#f8c67b"/>
+<text x="758" y="415" font-size="23" font-weight="700" fill="#f8c67b">Architectural effects</text>
+<text x="758" y="444" font-size="18" font-weight="400" fill="#d4e0ee">Registers · memory · traps</text>
+<path d="M693 423h43" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+</g></svg>
