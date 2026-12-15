@@ -309,6 +309,24 @@ int BenchRuntime::run(HardwareBridge* bridge) const {
         values.push_back(it == frame.end() ? nullptr : &it->second);
         detectors.emplace_back(40, 4.5);
     }
+    struct Deadline {
+        std::size_t index;
+        double limit;
+    };
+    std::vector<Deadline> deadlines;
+    for (const auto& watchdog : profile.watchdogs) {
+        auto found = std::find(names.begin(), names.end(), watchdog.observed_channel);
+        auto index = static_cast<std::size_t>(found - names.begin());
+        if (found == names.end() || !values[index])
+            throw std::invalid_argument("missing watchdog source: " + watchdog.name);
+        const auto& units = profile.channels[index].units;
+        if (units != "us" && units != "ms")
+            throw std::invalid_argument("unsupported watchdog units: " + watchdog.name);
+        double limit = watchdog.timeout_ms * (units == "us" ? 1000 : 1);
+        if (!std::isfinite(limit) || limit <= 0)
+            throw std::invalid_argument("invalid watchdog timeout: " + watchdog.name);
+        deadlines.push_back({index,limit});
+    }
     struct BoundCounter {
         const DomainCounter* spec;
         const double* value;
@@ -387,6 +405,15 @@ int BenchRuntime::run(HardwareBridge* bridge) const {
                     if (!critical || time_s >= next_log) std::cout << "domain-critical domain=" << profile.soc_domains[i].name << '\n';
                     break;
                 }
+            }
+        }
+        for (const auto& deadline : deadlines) {
+            double sample = *values[deadline.index];
+            if (!std::isfinite(sample) || sample < 0 || sample >= deadline.limit) {
+                severity = Severity::Critical;
+                focus = deadline.index;
+                reason = "watchdog deadline or invalid duration";
+                break;
             }
         }
         ++completed;
