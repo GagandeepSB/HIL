@@ -17,3 +17,5 @@ Coherence is conservative and timing-only. A grant reserves the line until retir
 Requests route from the core tile to the service tile (0) across a four-column XY mesh. Each directed hop takes 5 ns and occupies its lane for 2 ns. Two credits return after 12 ns. An expedited traffic class gets a dedicated lane. Contending arrivals reserve in event order. Only request travel is modeled.
 
 Set Config.timeout and Config.reboot (ns) and schedule heartbeat events through System.heartbeat. A missed feed pauses new grants during a firmware reboot. Already issued hardware work drains. Reboot rearms the deadline, stale expiry events are ignored and simultaneous events use timeline order. Zero timeout disables monitoring.
+
+Optional Config.thermal enables per-core first-order RC heating and cooling. Idle dissipates no dynamic power. At kernel boundaries a hot core halves frequency until it cools below the lower threshold. Slow active power is 40% of nominal. No package coupling or measured constants are assumed.
