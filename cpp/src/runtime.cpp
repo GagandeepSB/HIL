@@ -375,7 +375,7 @@ int BenchRuntime::run(HardwareBridge* bridge) const {
         const auto bytes = static_cast<std::size_t>(std::max(32.0, frame.size() * sizeof(double) * scale));
         for (std::size_t i = 0; i < stats.size(); ++i) {
             auto& network = profile.networks[i];
-            network.account_traffic(bytes);
+            network.account_traffic(bytes, period * 1000);
             stats[i] = network.stats();
         }
 

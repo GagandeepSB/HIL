@@ -29,3 +29,5 @@ Export the same stimulus with unique IDs and common issue times in ns, plus inde
 This measures terminal records only. Check pending counts separately. A shared stimulus and independent measurement provenance must be established by the operator. Synthetic test fixtures exercise arithmetic and rejection behavior, and supply no hardware accuracy evidence.
 
 BenchRuntime now evaluates configured watchdogs as sampled duration limits. Age and latency samples use the declared channel units (ms or us). Reaching the deadline, a negative duration or nonfinite input triggers critical policy. This checks sampled values and cannot detect a blocked host call.
+
+BenchRuntime sends one telemetry payload per cycle. Network utilization now uses the cycle period in ms. Directly published packets with an unspecified (zero) period retain the legacy 1 ms assumption. The utilization is a smoothed per-sample estimate for a single stream. Baseline telemetry digests at other rates therefore change.
