@@ -101,6 +101,8 @@ jobs:
           python-version: "3.13"
       - name: Verify targeted regressions fail their tests
         run: python tools/mutation_audit.py > mutation-results.json
+      - name: Reject crashes masquerading as assertion failures
+        run: python -m unittest tools.test_soc_mutation_audit
       - name: Verify SoC timing and recovery assertions catch defects
         run: python tools/soc_mutation_audit.py > soc-mutation-results.json
       - uses: actions/upload-artifact@v4
