@@ -147,6 +147,13 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Run bounded Linux host integrity diagnostics
+        run: python tools/host_probe.py > host-probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-host-diagnostic
+          path: host-probe.json
+
       - name: Compile Python sources
         run: python -m compileall main.py src
 
