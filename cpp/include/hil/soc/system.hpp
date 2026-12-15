@@ -1,4 +1,5 @@
 #pragma once
+#include "coherence.hpp"
 #include <utility>
 #include "events.hpp"
 #include "core.hpp"
@@ -13,11 +14,12 @@ struct Config {
 };
 
 class System {
-    enum class Stage { arrival, delivered, retire };
+    enum class Stage { access, arrival, delivered, retire };
     struct Event { Stage stage; Request r; };
     Config cfg_;
     Timeline<Event> clock_;
     Fabric fabric_;
+    Coherence coherence_;
     Memory ram_;
     std::vector<Core> cores_;
     std::vector<bool> busy_;
@@ -26,20 +28,29 @@ class System {
 
     void dispatch() {
         if (sending_) return;
-        auto next = fabric_.grant([&](Request r){ return !busy_[r.core]; });
+        auto next = fabric_.grant([&](Request r){ return !busy_[r.core] && coherence_.available(r.line); });
         if (!next) return;
+        coherence_.reserve(next->line);
         busy_[next->core] = sending_ = true;
         clock_.schedule(after(clock_.now(), cfg_.link), {Stage::delivered, *next});
     }
 
     void finish(Request r, Status status) {
+        coherence_.release(r.line);
         busy_[r.core] = false;
         results_.push_back({r,clock_.now(),status});
     }
 
-    void execute(Request r) {
+    void execute(Request r, bool snoop = true) {
         auto& core = cores_[r.core];
         Tick now = clock_.now();
+        if (snoop) {
+            unsigned peers = Coherence::invalidate(cores_,r);
+            if (peers) {
+                clock_.schedule(after(now, 12ULL * peers), {Stage::access,r});
+                return;
+            }
+        }
         Tick data = core.l1.has(r.line) ? after(now,1) :
                     core.l2.has(r.line) ? after(now,5) : ram_.access(now,r.line);
         // A sampled dependent kernel repeated 10k times at 1 GHz.
@@ -53,6 +64,9 @@ class System {
     void handle(Event event) {
         auto r = event.r;
         switch (event.stage) {
+        case Stage::access:
+            execute(r,false);
+            break;
         case Stage::arrival:
             if (!fabric_.submit(r)) results_.push_back({r,clock_.now(),Status::full});
             break;
