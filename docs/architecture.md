@@ -1,6 +1,10 @@
-# HIL Architecture
+# HIL architecture
 
-This project is organized as a bench kernel rather than a single-purpose demo. The goal is to support validation flows that feel familiar to teams working on GPU/SoC firmware, kernel drivers, vehicle ECUs, autonomous driving stacks, and networked embedded systems.
+[Quick start](../README.md) · [Operations](operations.md) · [Transaction model](transactions.md) · [RTL bench](../rtl/picorv32/README.md)
+
+![Three separate execution paths](figures/execution.svg)
+
+Choose a path by the observation you need. The bench samples signals at fixed intervals. The transaction simulator advances to events. The instruction interpreter checks architectural effects against an optional external trace. Each has its own clock and output contract.
 
 ## Profile Layer
 

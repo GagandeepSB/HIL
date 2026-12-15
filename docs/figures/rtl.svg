@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 374" role="img">
+<title>Independent PicoRV32 and C++ execution paths</title>
+<defs>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#273950"/></pattern>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path fill="#91a9c3" d="M0 0L10 5L0 10Z"/></marker>
+</defs>
+<rect width="1080" height="374" rx="20" fill="#0c1728"/>
+<rect width="1080" height="374" rx="20" fill="url(#grid)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="36" y="43" font-size="18" font-weight="700" fill="#f8c67b">RV32I   /   DIFFERENTIAL REPLAY</text>
+<rect x="36" y="148" width="220" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="36" y="166" width="4" height="52" rx="2" fill="#f8c67b"/>
+<text x="54" y="184" font-size="23" font-weight="700" fill="#f8c67b">Same program</text>
+<text x="54" y="213" font-size="18" font-weight="400" fill="#d4e0ee">32-bit hex words</text>
+<rect x="344" y="71" width="350" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="344" y="89" width="4" height="52" rx="2" fill="#65e4ce"/>
+<text x="362" y="107" font-size="23" font-weight="700" fill="#65e4ce">PicoRV32 · Verilog</text>
+<text x="362" y="136" font-size="18" font-weight="400" fill="#d4e0ee">Icarus → RVFI → observed CSV</text>
+<rect x="344" y="225" width="350" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="344" y="243" width="4" height="52" rx="2" fill="#8dbfff"/>
+<text x="362" y="261" font-size="23" font-weight="700" fill="#8dbfff">hil-cpu · C++</text>
+<text x="362" y="290" font-size="18" font-weight="400" fill="#d4e0ee">Interpreter → expected effects</text>
+<rect x="774" y="148" width="270" height="88" rx="11" fill="#16273d" stroke="#375069"/><rect x="774" y="166" width="4" height="52" rx="2" fill="#f8c67b"/>
+<text x="792" y="184" font-size="23" font-weight="700" fill="#f8c67b">Compare in order</text>
+<text x="792" y="213" font-size="18" font-weight="400" fill="#d4e0ee">First difference fails</text>
+<path d="M256 192H298V115H340" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<path d="M298 192V269H340" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<path d="M694 115H734V172H770" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<path d="M694 269H734V212H770" stroke="#91a9c3" fill="none" stroke-width="2.6" marker-end="url(#arrow)"/>
+<text x="36" y="350" font-size="19" font-weight="400" fill="#c3d4ea">Compared per step     /     PC  ·  instruction  ·  next PC  ·  register write  ·  memory access  ·  trap</text>
+</g></svg>
