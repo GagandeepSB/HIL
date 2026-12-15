@@ -31,3 +31,9 @@ python -m src.campaign platform --plan build/system-plan.json --capture build/sy
 ```
 
 Use source system. Repeat all 17 platform scenarios under idle, concurrent load, after resume and during fault recovery. The 172 operation slots include ten thermal windows per condition. For CPU/GPU/DMA overlap record the measured peak simultaneous agents for each run. For suspend and resume include the ordered device milestones. Supply a system build identifier as target. Verifying the physical load and the device identities remains the collector's responsibility.
+
+## Live Linux diagnostic
+
+Run `python tools/host_probe.py > build/host-probe.json` on Linux with at least two allowed logical CPUs. Up to 16 CPU-affined child processes run in parallel. Each checks a known CRC, generates four 64 KiB patterns across four launches, and syncs temporary files. The parent independently generates each expected pattern and verifies the bytes and digest. Temporary files are removed on exit.
+
+This exercises the current host's scheduler, memory and filesystem path. The filesystem may be memory-backed and reads can hit the page cache. These timings include process startup. No DRAM training, durability after power loss, hardware error injection or target board qualification is inferred.
