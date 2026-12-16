@@ -41,3 +41,17 @@ The film and preview use cropped, color-graded photographs with camera moves and
 - [Frontier supercomputer (15).jpg](https://commons.wikimedia.org/wiki/File:Frontier_supercomputer_%2815%29.jpg)
 
 - [Frontier supercomputer (20).jpg](https://commons.wikimedia.org/wiki/File:Frontier_supercomputer_%2820%29.jpg)
+
+### Replay capture
+
+The player uses [recorded signals](pins.json) for the clean and bit-8 injected runs. Each row contains the rising-edge index, UART TX, external I/O valid, external ready, bus address, write data and byte strobes. Data and addresses are hexadecimal. An x indicates an unknown value. A bus value alone does not imply a completed transfer. The input, store and UART landmarks are regression-tested by `python -m unittest demo.test_player`. Other bit masks are local arithmetic exercises without corresponding RTL recordings.
+
+To inspect the same signals in simulation, use the [PicoSoC runner](../../rtl/picosoc/run.py) and add this passive monitor inside the testbench module. Select the last sweep combination (seed abcdef07, delay 31) and its +corrupt counterpart. Filter stdout for PIN rows.
+
+```verilog
+integer tick = 0;
+always @(posedge clk) if (resetn) begin
+    $display("PIN %0d %b %b %b %h %h %h", tick, tx, external_io, ready, addr, data, mask);
+    tick <= tick + 1;
+end
+```

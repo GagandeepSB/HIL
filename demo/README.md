@@ -1,5 +1,11 @@
 # Silicon to service · Offline explorer
 
+## Watch and interact
+
+Open [index.html](index.html) in your local checkout, or extract the one-bit-player CI artifact and open its index.html. Keep the film directory beside it. The player uses a recorded run. Choose a chapter or jump straight into the lab. At the end of the credits, focus moves to the captured signal viewer. The local bit-flip sandbox can select the two recorded masks. Other masks only change the displayed word. Three discoveries are hidden in the controls.
+
+## Benchmark this computer
+
 Build [the Release binaries](../README.md#quick-start) and run `python -m demo build/hil-soc` from the repository root. On Windows use `build/Release/hil-soc.exe`. Open the printed file URL. The HTML contains the rendered artwork, samples, digests and all decisions. No network connection or web server is needed. The Linux software CI job also publishes this file as the offline-explorer artifact.
 
 1. Toggle one and two cores. Compare the queue rejections with the work remaining at the one-second boundary. Turn the link off to see why an empty latency population has no percentile.
