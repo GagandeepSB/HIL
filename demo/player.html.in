@@ -22,7 +22,7 @@ input[type=range]{width:100%;accent-color:#7ae6d0}#scope{padding:18px 0}
 <button id="store">First store</button><button id="uart">UART start</button></div>
 <div id="scope">
 <canvas id="trace" width="1100" height="220" aria-label="Transmit, external request and ready signals near the selected clock"></canvas>
-<input id="clock" aria-label="Clock since reset" type="range" min="0" step="1" value="101">
+<input id="clock" aria-label="Clock since reset" type="range" max="2974" min="0" step="1" value="101">
 <output id="signals"></output></div>
 <h3>Flip a bit in the input</h3>
 <p>This sandbox computes an XOR locally. Only the original word and the bit 8 fault have matching recordings. Bit 31 is on the left.</p>
