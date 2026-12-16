@@ -20,12 +20,12 @@ i{display:block;background:#67dfc4;transition:width .4s}i+i{background:#fa9672}e
 @media(max-width:730px){.grid{grid-template-columns:1fr}header{padding:22px}article{padding:16px}}
 @media(prefers-reduced-motion:reduce){i{transition:none}}
 </style>
-<header><small>HIL　/　VALIDATION LAB</small><h1>Silicon to service</h1>Explore a request from issue to retirement.</header>
+<noscript>Enable JavaScript to explore the recorded data, or run tools/demo_benchmark.py for JSON.</noscript><header><small>HIL　/　VALIDATION LAB</small><h1>Silicon to service</h1>Explore a request from issue to retirement.</header>
 <section><div class="flex"><h2>01　Request flow</h2><small>TRANSACTION MODEL　/　1 SECOND</small></div>
 <p>Same synthetic demand for every run. Select a core count or interrupt the request link.</p>
 <div class="tabs" id="runs"></div><div id="outcomes" aria-live="polite"></div></section>
 <section><div class="flex"><h2>02　Domain inspection</h2><label>DOMAIN　<select id="domains"></select></label></div>
-<p>17 domains × 3 phases. Each card replays a checked synthetic fixture and its rejected variant. No hardware qualification.</p>
+<p>Across all three phases, each card replays a checked synthetic fixture and its rejected variant. No hardware qualification.</p>
 <div class="grid" id="cases"></div></section>
 <footer>HIL　 /　 Offline report · Timing limits are illustrative. Host timing includes process startup and writing CSV. Each scenario uses the checked-in fixture for its phase.</footer>
 <script>
@@ -39,7 +39,7 @@ function run(n){
  el('outcomes').innerHTML='<div class="track"><i style="width:'+100*r.completed/r.offered+'%"></i><i style="width:'+100*r.failed/r.offered+'%"></i></div>'+
  '<div class="flex"><span class="ok">'+fmt(r.completed)+' completed</span><em>'+fmt(r.failed)+(r.link==='down'?' lost':' rejected')+'</em><span>'+r.pending+' pending</span></div>'+
  '<div class="grid"><article><small>Offered</small><strong>'+fmt(r.offered)+'</strong>requests</article><article><small>p99 · completions</small><strong>'+(r.p99_ns===null?'Undefined':fmt(r.p99_ns)+' ns')+'</strong>simulated latency</article>'+
- '<article><small>Median · 5 runs</small><strong>'+(r.median_host_ns/1e6).toFixed(3)+' ms</strong>host wall time</article></div><details><summary>Trace digest and raw samples</summary><pre></pre></details>';
+ '<article><small>Median · 5 runs</small><strong>'+(r.median_host_ns/1e6).toFixed(3)+' ms</strong>host wall time including startup and CSV</article></div><details><summary>Trace digest and raw samples</summary><pre></pre></details>';
  el('outcomes').querySelector('pre').textContent=JSON.stringify(r,null,2);
 }
 report.benchmark.runs.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r.cores+(r.cores===1?' core':' cores')+(r.link==='down'?' · link down':'');b.onclick=()=>run(i);el('runs').append(b)});
