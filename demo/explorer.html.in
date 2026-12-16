@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIL · Silicon to service</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;background:#080f16;color:#eaf2fa;font:16px/1.5 system-ui;padding:3vw}
+header{background:linear-gradient(90deg,#09111c 4%,#09111cdb 35%,#09111c20),url(data:image/jpeg;base64,@IMAGE@) center 51%/cover;padding:4%;border:1px solid #2b3948}
+h1{margin:14px 0;font-size:clamp(30px,5vw,64px);line-height:1;letter-spacing:-.045em}
+h2{letter-spacing:-.03em;margin:0 0 8px}h3{margin:10px 0 18px;font-size:21px}
+small,button,select,label{font:600 13px/1.45 ui-monospace,monospace;letter-spacing:.035em}
+small,label{color:#68e0ce}p{color:#b6c6d4;margin:6px 0 16px}section{padding:26px 0;border-bottom:1px solid #304256}
+button,select{border:1px solid #465568;background:#101c2a;color:#eaf2fa;padding:10px 15px;border-radius:5px;cursor:pointer}
+button[aria-pressed=true],button:hover,select:hover{background:#79edd5;color:#041714}button:focus-visible,select:focus-visible{outline:3px solid orange}
+.flex,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.flex{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+article{background:#101c29;padding:20px;border:1px solid #26384b;border-radius:8px;overflow-wrap:anywhere}
+strong{display:block;font-size:28px;color:white}article small{display:block;text-transform:uppercase}pre{overflow:auto;font-size:13px}summary{cursor:pointer}
+.track{display:flex;height:24px;background:#334358;border-radius:4px;overflow:hidden;margin:15px 0}
+i{display:block;background:#67dfc4;transition:width .4s}i+i{background:#fa9672}em{color:#fa9672;font-style:normal}
+.ok{color:#67dfc4}footer{padding:18px 0;color:#99aebf;font-size:14px}
+@media(max-width:730px){.grid{grid-template-columns:1fr}header{padding:22px}article{padding:16px}}
+@media(prefers-reduced-motion:reduce){i{transition:none}}
+</style>
+<header><small>HIL　/　VALIDATION LAB</small><h1>Silicon to service</h1>Explore a request from issue to retirement.</header>
+<section><div class="flex"><h2>01　Request flow</h2><small>TRANSACTION MODEL　/　1 SECOND</small></div>
+<p>Same synthetic demand for every run. Select a core count or interrupt the request link.</p>
+<div class="tabs" id="runs"></div><div id="outcomes" aria-live="polite"></div></section>
+<section><div class="flex"><h2>02　Domain inspection</h2><label>DOMAIN　<select id="domains"></select></label></div>
+<p>17 domains × 3 phases. Each card replays a checked synthetic fixture and its rejected variant. No hardware qualification.</p>
+<div class="grid" id="cases"></div></section>
+<footer>HIL　 /　 Offline report · Timing limits are illustrative. Host timing includes process startup and writing CSV. Each scenario uses the checked-in fixture for its phase.</footer>
+<script>
+const report=@DATA@;
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US');
+const words=s=>s.replace(/[-_]/g,' '), pretty=s=>words(s).replace(/^./,x=>x.toUpperCase());
+const names={cpu:'CPU',hsio:'HSIO',hiop:'HIOP',ubox:'Ubox',ras:'RAS',pnp:'Power and performance',fabric:'Mesh and fabric'};
+function run(n){
+ const r=report.benchmark.runs[n];
+ el('runs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ el('outcomes').innerHTML='<div class="track"><i style="width:'+100*r.completed/r.offered+'%"></i><i style="width:'+100*r.failed/r.offered+'%"></i></div>'+
+ '<div class="flex"><span class="ok">'+fmt(r.completed)+' completed</span><em>'+fmt(r.failed)+(r.link==='down'?' lost':' rejected')+'</em><span>'+r.pending+' pending</span></div>'+
+ '<div class="grid"><article><small>Offered</small><strong>'+fmt(r.offered)+'</strong>requests</article><article><small>p99 · completions</small><strong>'+(r.p99_ns===null?'Undefined':fmt(r.p99_ns)+' ns')+'</strong>simulated latency</article>'+
+ '<article><small>Median · 5 runs</small><strong>'+(r.median_host_ns/1e6).toFixed(3)+' ms</strong>host wall time</article></div><details><summary>Trace digest and raw samples</summary><pre></pre></details>';
+ el('outcomes').querySelector('pre').textContent=JSON.stringify(r,null,2);
+}
+report.benchmark.runs.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r.cores+(r.cores===1?' core':' cores')+(r.link==='down'?' · link down':'');b.onclick=()=>run(i);el('runs').append(b)});
+function draw(){
+ el('cases').replaceChildren();
+ report.cases[el('domains').value].forEach(c=>{
+ const card=document.createElement('article');el('cases').append(card);
+ const add=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;card.append(node);return node};
+ add('small',words(c.phase)+' / fixture');add('h3',pretty(c.scenario));
+ add('strong',fmt(c.sample[c.completed])+' / '+fmt(c.sample[c.attempted]));
+ add('p',words(c.completed)+' / '+words(c.attempted));
+ if(c.metric)add('p',words(c.metric)+' = '+c.sample[c.metric]+'  ['+c.limits.join(' … ')+']');
+ if(c.sample.events)add('p',c.sample.events[0].map(words).join(' → '));
+ const status=add('p','');status.setAttribute('aria-live','polite');
+ const button=add('button',''),details=add('details','');details.style.marginTop='14px';
+ const summary=document.createElement('summary');summary.textContent='Inspect JSON';const pre=document.createElement('pre');details.append(summary,pre);
+ let fault=false;
+ function update(){status.className=fault?'':'ok';status.style.color=fault?'#fa9672':'';
+ status.textContent=fault?'Rejected · '+words(c.errors)+' = 1. '+words(c.reason):'Fixture accepted · '+words(c.errors)+' = 0';
+ pre.textContent=JSON.stringify(fault?c.changed:c.sample,null,2);button.textContent=fault?'Restore fixture':'Inject one error';}
+ button.onclick=()=>{fault=!fault;update()};update();
+ });
+}
+Object.keys(report.cases).forEach(k=>el('domains').add(new Option(names[k]||pretty(k),k)));
+el('domains').onchange=draw;run(0);draw();
+</script></html>

@@ -31,7 +31,13 @@ jobs:
 
       - name: Check fixed-demand SoC benchmark and trace invariants
         if: runner.os == 'Linux'
-        run: python tools/demo_benchmark.py build/hil-soc --repeats 2
+        run: python -m demo build/hil-soc
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: offline-explorer
+          path: build/explorer.html
+          if-no-files-found: error
       - name: Run software suites and record test evidence
         run: ctest --test-dir build --build-config Release --output-on-failure --no-tests=error --output-junit software.xml
 
