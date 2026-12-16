@@ -55,3 +55,5 @@ always @(posedge clk) if (resetn) begin
     tick <= tick + 1;
 end
 ```
+
+The [film build guide](../../cinema/README.md) contains the original scene and narration sources and the rebuild command.

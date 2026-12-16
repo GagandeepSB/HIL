@@ -19,7 +19,13 @@ PATTERNS = [0, 0xffffffff, 0xaaaaaaaa, 0x55555555, 0x80000000, 1, 0x12345678, 0x
 PATTERNS += [0xabcdef00 + i for i in range(8)]
 
 
-def run(work, source):
+def build(*args, work):
+    """Run one toolchain command inside the scratch tree."""
+    subprocess.run(args, cwd=work, check=True, timeout=90)
+
+
+def sources(work, source=None):
+    """Copy or download the pinned upstream RTL, verifying every digest."""
     for name, digest in FILES.items():
         if source:
             data = (source / name).read_bytes()
@@ -31,20 +37,31 @@ def run(work, source):
             raise ValueError(f"wrong source digest for {name}")
         (work / Path(name).name).write_bytes(data)
 
-    def build(*args):
-        subprocess.run(args, cwd=work, check=True, timeout=90)
 
+def firmware(work):
+    """Compile the HAL and write the padded word image PicoSoC boots from."""
     build("zig", "cc", "-target", "riscv32-freestanding", "-mcpu=generic_rv32",
-          "-Os", "-ffreestanding", "-c", HERE / "hal.c", "-o", "hal.o")
-    build("zig", "ld.lld", "-Ttext=0", "--oformat=binary", "hal.o", "-o", "image")
+          "-Os", "-ffreestanding", "-c", HERE / "hal.c", "-o", "hal.o", work=work)
+    build("zig", "ld.lld", "-Ttext=0", "--oformat=binary", "hal.o", "-o", "image", work=work)
     image = (work / "image").read_bytes()
     if not 0 < len(image) <= 2048 or len(image) % 4:
         raise ValueError("invalid firmware size")
     padded = image.ljust(4096, b"\0")
     (work / "firmware.hex").write_text("".join(
         padded[i:i+4][::-1].hex() + "\n" for i in range(0, 4096, 4)))
+    return hashlib.sha256(image).hexdigest()
+
+
+def compile_sim(work, bench=None):
+    """Elaborate the bench against the upstream sources already in ``work``."""
     build("iverilog", "-g2012", "-s", "bench", "-o", "sim",
-          *(Path(name).name for name in FILES), HERE / "bench.v")
+          *(Path(name).name for name in FILES), bench or HERE / "bench.v", work=work)
+
+
+def run(work, source):
+    sources(work, source)
+    digest = firmware(work)
+    compile_sim(work)
     observations = []
     for seed in PATTERNS:
         for delay in (0, 1, 7, 31):
@@ -56,7 +73,7 @@ def run(work, source):
     bad = subprocess.run(command + ["+corrupt"], cwd=work, capture_output=True, text=True, timeout=15)
     if not bad.returncode or "bad SRAM store" not in bad.stdout:
         raise RuntimeError("corrupt input did not fail the expected SRAM check")
-    return dict(source="rtl", revision=REV, firmware_sha256=hashlib.sha256(image).hexdigest(),
+    return dict(source="rtl", revision=REV, firmware_sha256=digest,
                 matched=observations, rejected_corruption=True)
 
 

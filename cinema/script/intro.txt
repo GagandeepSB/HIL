@@ -1,0 +1,12 @@
+40|One bit.|Look closely. Two values. One letter changes. And a hundred and one clocks after reset, the machine stops.
+41|Inside the fault|The letter F became an E. In binary, that's just one bit. We changed it on purpose, at the input to a simulated chip.
+42|The experiment|Here's the experiment. Compile a small C program. Boot it from memory on Pico SoC. Hold the input for thirty one extra clocks. Now watch the first store.
+43|The first store|The address is right. The data is wrong. The test bench knows what should have arrived, independently of the firmware. It halts the run before a bad result can look successful.
+44|The clean run|Restore the bit. Thirty two words go into memory. The processor reads them back in reverse. Now the serial pin starts to move.
+45|Listen to the pin|Read from left to right. A start bit, three ones, five zeros, then stop. That's seven. We sampled the wire in simulation. A message printed by the firmware couldn't tell us that.
+46|Signal and consequence|We ran sixteen patterns at four bus delays. All sixty four clean trials matched. That tells us about this circuit, with these inputs. What would it take to trust an entire system?
+47|The field guide|Follow seventeen domains from design to deployment. Each domain has three checks. These are example records. Watch what happens when a single error slips into an otherwise perfect count.
+48|The missing work|At the scale of a machine room, the question changes. How many requests actually finish? Let's replay one second of demand in our transaction model.
+49|Link down|Cut the request link. Now every transmission is lost. A latency display might show zero. That would be wrong. With no completions, the percentile has no value.
+50|What survives?|A bad word. A missing response. Both begin with a gap between what we expected and what we observed. That's where a useful test starts.
+51|Compare every instruction|On a separate processor bench, two implementations run the same program. The instruction at PC twenty stores ten at address zero. Four bytes later, it loads ten into register three. We compare every step.
