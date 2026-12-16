@@ -31,3 +31,9 @@ This measures terminal records only. Check pending counts separately. A shared s
 BenchRuntime now evaluates configured watchdogs as sampled duration limits. Age and latency samples use the declared channel units (ms or us). Reaching the deadline, a negative duration or nonfinite input triggers critical policy. This checks sampled values and cannot detect a blocked host call.
 
 BenchRuntime sends one telemetry payload per cycle. Network utilization now uses the cycle period in ms. Directly published packets with an unspecified (zero) period retain the legacy 1 ms assumption. The utilization is a smoothed per-sample estimate for a single stream. Baseline telemetry digests at other rates therefore change.
+
+## Reproduce the demo benchmark
+
+Build Release, then run `python tools/demo_benchmark.py build/hil-soc > build/results.json`. On Windows use `build/Release/hil-soc.exe`. Each row models one second of the same synthetic demand. Compare completed requests, rejected requests and outstanding work together. Completion latency excludes failures. The outage has no p99.
+
+One warmup precedes five measured process launches per configuration. Host nanoseconds include startup, simulation and CSV output. Validation runs outside the timed interval and checks the trace digest across repeats, response IDs, observation window, statuses, totals and nearest-rank p99. Compare host timings on the same machine under similar load. No absolute performance threshold gates CI.

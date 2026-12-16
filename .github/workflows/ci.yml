@@ -29,6 +29,9 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
+      - name: Check fixed-demand SoC benchmark and trace invariants
+        if: runner.os == 'Linux'
+        run: python tools/demo_benchmark.py build/hil-soc --repeats 2
       - name: Run software suites and record test evidence
         run: ctest --test-dir build --build-config Release --output-on-failure --no-tests=error --output-junit software.xml
 
