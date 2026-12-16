@@ -20,7 +20,7 @@ i{display:block;background:#67dfc4;transition:width .4s}i+i{background:#fa9672}e
 @media(max-width:730px){.grid{grid-template-columns:1fr}header{padding:22px}article{padding:16px}}
 @media(prefers-reduced-motion:reduce){i{transition:none}}
 </style>
-<noscript>Enable JavaScript to explore the recorded data, or run tools/demo_benchmark.py for JSON.</noscript><header><small>HIL　/　VALIDATION LAB</small><h1>Silicon to service</h1>Explore a request from issue to retirement.</header>
+<body><noscript>Enable JavaScript to explore the recorded data, or run tools/demo_benchmark.py for JSON.</noscript><header><small>HIL　/　VALIDATION LAB</small><h1>Silicon to service</h1>Explore a request from issue to retirement.</header>
 <section><div class="flex"><h2>01　Request flow</h2><small>TRANSACTION MODEL　/　1 SECOND</small></div>
 <p>Same synthetic demand for every run. Select a core count or interrupt the request link.</p>
 <div class="tabs" id="runs"></div><div id="outcomes" aria-live="polite"></div></section>

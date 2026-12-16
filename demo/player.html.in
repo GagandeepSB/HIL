@@ -1,0 +1,77 @@
+<style>
+:root{color-scheme:dark}body{background:#080d13}h1{font:italic clamp(48px,7vw,94px)/1 Georgia,serif}
+video{display:block;width:100%;max-height:75vh;background:#000;aspect-ratio:16/9}
+#chapters{max-width:100%;flex:1;min-width:0}#controls{margin:14px 0 32px}
+#lab{scroll-margin:16px}#lab:focus{outline:none}
+#lab h2{font:normal 40px Georgia,serif}#word{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:3px;margin:14px 0}
+#word button{padding:12px 0;font-size:17px}#word button:nth-child(4n){margin-right:4px}
+#word button[aria-pressed=true]{background:#ff9168}#trace{width:100%;background:#0f1b24;display:block}
+input[type=range]{width:100%;accent-color:#7ae6d0}#scope{padding:18px 0}
+#egg{color:#ffb888}#register{font:clamp(18px,3vw,30px) monospace;letter-spacing:.02em}
+@media(max-width:750px){#word{grid-template-columns:repeat(8,1fr)}#controls{display:grid}#scope{font-size:14px}}
+</style>
+<div class="flex"><h1>One Bit.</h1><small>HIL　 /　 SILICON TO SERVICE</small></div>
+<video id="movie" controls playsinline preload="metadata" poster="film/cover.jpg" src="film/one-bit.mp4">
+<track id="captions" kind="captions" label="English" srclang="en"></video>
+<div id="controls" class="flex"><select id="chapters" aria-label="Jump to film chapter"></select>
+<button id="enter">Explore the signal ↓</button></div>
+<section id="lab" tabindex="-1">
+<div class="flex"><h2>Find the first bad word.</h2><small>PICOSOC　/　RECORDED RTL</small></div>
+<p>Move the clock through the positive edges of the clean run or its injected failure. The orange marker follows the selected edge. The final stop bit is sampled at clock 2974.</p>
+<div class="tabs"><button id="clean">Clean trace</button><button id="fault">Bit 8 fault</button>
+<button id="store">First store</button><button id="uart">UART start</button></div>
+<div id="scope">
+<canvas id="trace" width="1100" height="220" aria-label="Transmit, external request and ready signals near the selected clock"></canvas>
+<input id="clock" aria-label="Clock since reset" type="range" min="0" step="1" value="101">
+<output id="signals"></output></div>
+<h3>Flip a bit in the input</h3>
+<p>This sandbox computes an XOR locally. Only the original word and the bit 8 fault have matching recordings. Bit 31 is on the left.</p>
+<div id="register"></div><div id="word"></div>
+<div class="flex"><button id="clear">Clear mask</button><button id="match">Load matching trace</button></div>
+<p id="egg" role="status"></p>
+<details><summary>Three hidden discoveries</summary><p>Recreate the opening fault. Seek to the last stop-bit sample. Or dial the familiar eight-digit hexadecimal debugging pattern that begins with DEAD. Discoveries never change a test verdict.</p></details>
+</section>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),film=$('movie'),chapters=$('chapters'),slider=$('clock');
+$('captions').src=URL.createObjectURL(new Blob([report.subtitles],{type:'text/vtt'}));
+for(const [time,name] of report.chapters)chapters.add(new Option(String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0')+'   '+name,time));
+chapters.onchange=()=>{film.currentTime=Number(chapters.value);film.play().catch(()=>{})};
+film.ontimeupdate=()=>{if(document.activeElement!==chapters)chapters.selectedIndex=report.chapters.filter(([t])=>t<=film.currentTime).length-1};
+function enter(){film.pause();$('lab').focus({preventScroll:true});$('lab').scrollIntoView()}
+film.onended=enter;$('enter').onclick=enter;
+let bad=false,mask=0;
+const original=parseInt(report.pins.seed,16),hex=n=>'0x'+(n>>>0).toString(16).toUpperCase().padStart(8,'0');
+const discoveries=new Set();
+function found(s){discoveries.add(s);$('egg').textContent=discoveries.size+' / 3    '+[...discoveries].join('    ·    ')}
+function scope(){
+ const rows=bad?report.pins.corrupt:report.pins.clean;
+ slider.max=rows.length-1;
+ const n=Number(slider.value),[tick,tx,external,ready,address,data,maskBits]=rows[n];
+ $('signals').textContent='Clock '+tick+' / '+slider.max+'   ·   TX '+tx+'   ·   External '+external+'   ·   Ready '+ready+'   ·   Bus address 0x'+address+'   ·   Write data 0x'+data+'   ·   Strobes 0x'+maskBits+(bad&&n===101?'   ·   HALT — bad SRAM store':'');
+ $('clean').setAttribute('aria-pressed',!bad);$('fault').setAttribute('aria-pressed',bad);
+ const ctx=$('trace').getContext('2d'),span=Math.min(rows.length,180),first=Math.min(Math.max(0,n-90),rows.length-span),x=j=>146+930*(j-first)/(span-1);
+ ctx.clearRect(0,0,1100,220);ctx.font='21px monospace';
+ ['UART TX','EXT REQ','READY'].forEach((label,i)=>{
+ const y=58+i*67;ctx.fillStyle='#cad9e7';ctx.fillText(label,20,y-6);ctx.strokeStyle='#75e3cc';ctx.lineWidth=3;ctx.beginPath();
+ for(let j=first;j<first+span;j++){let level=y-32*Number(rows[j][i+1]);ctx.lineTo(x(j),level);if(j<first+span-1)ctx.lineTo(x(j+1),level)}
+ ctx.stroke()});
+ ctx.fillStyle='#ff9168';ctx.fillRect(x(n)-1,5,3,210);
+ if(!bad&&n===2974)found('Stop bit · byte 07 received');
+}
+function load(f,t){bad=f;slider.max=(bad?report.pins.corrupt:report.pins.clean).length-1;slider.value=t;scope()}
+slider.oninput=scope;$('clean').onclick=()=>load(false,101);$('fault').onclick=()=>load(true,101);
+$('store').onclick=()=>load(bad,101);$('uart').onclick=()=>load(false,2833);
+function word(){
+ const value=(original^mask)>>>0;
+ $('register').textContent=hex(original)+' XOR '+hex(mask)+' = '+hex(value);
+ $('match').disabled=mask!==0&&mask!==256;
+ $('match').textContent=$('match').disabled?'No recording for this mask':'Load matching trace';
+ Array.from($('word').children).forEach((b,j)=>{const bit=31-j;b.textContent=(value>>>bit)&1;b.setAttribute('aria-pressed',!!((mask>>>bit)&1));b.setAttribute('aria-label','Bit '+bit+' value '+b.textContent)});
+ if(mask===256)found('Clock 101 · opening fault');
+ if(value===0xdeadbeef)found('Dead beef · pattern 08 in the RTL sweep');
+}
+for(let bit=31;bit>=0;bit--){const b=document.createElement('button');b.title='Bit '+bit;b.onclick=()=>{mask=(mask^(1<<bit))>>>0;word()};$('word').append(b)}
+$('clear').onclick=()=>{mask=0;word()};$('match').onclick=()=>load(mask===256,101);word();scope()
+})();
+</script>

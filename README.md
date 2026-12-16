@@ -9,11 +9,15 @@ Run deterministic fault scenarios, explore SoC timing and compare a RISC-V instr
 
 [![Watch One Bit. A single changed bit stops the first SRAM store.](demo/film/preview.gif)](demo/film/one-bit.mp4)
 
-[**Watch or download the film**](demo/film/one-bit.mp4) · [Captions and sources](demo/film/README.md) · [Run the interactive lab](demo/README.md)
+[**Watch or download the film**](demo/film/one-bit.mp4) · [Captions and sources](demo/film/README.md) · [Interactive player](demo/README.md)
 
 Watch the first incorrect store on PicoSoC, decode the UART pin, then tour 17 domains across three phases. The film ends with a controlled link outage in the transaction model. The chaptered MP4 is 6 min 25 s, about 82 MiB. If GitHub shows a file-size notice, choose **Download raw file**.
 
 ![Three paths from bench inputs, transaction requests and programs to their respective evidence](docs/figures/execution.svg)
+
+## Play offline
+
+After cloning or extracting the repository, open [demo/index.html](demo/index.html) in a browser. GitHub shows the HTML source in its file viewer. The local player takes you into the lab after the credits. Scrub the captured signals, flip bits, and look for three hidden discoveries. No install or server is needed. For just the player, download the **one-bit-player** artifact from a successful [CI run](https://github.com/GagandeepSB/HIL/actions/workflows/ci.yml) and extract it first.
 
 ## Quick start
 

@@ -32,13 +32,28 @@ jobs:
       - name: Check benchmark invariants and build the offline explorer
         if: runner.os == 'Linux'
         run: |
-          python -m unittest tools.test_demo_benchmark
+          python -m unittest tools.test_demo_benchmark demo.test_player
           python -m demo build/hil-soc
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'
         with:
           name: offline-explorer
           path: build/explorer.html
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: one-bit-player
+          path: |
+            demo/index.html
+            demo/film/one-bit.mp4
+            demo/film/cover.jpg
+            demo/film/README.md
+            demo/film/one-bit.vtt
+            demo/film/pins.json
+            demo/film/benchmark.json
+            demo/film/chapters.json
+          compression-level: 0
           if-no-files-found: error
       - name: Run software suites and record test evidence
         run: ctest --test-dir build --build-config Release --output-on-failure --no-tests=error --output-junit software.xml
