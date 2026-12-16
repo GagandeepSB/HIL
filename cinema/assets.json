@@ -1,0 +1,122 @@
+{
+  "note": "Pinned inputs for the film build. Fetch with `python -m cinema fetch`. Nothing here is redistributed; only digests, sizes and credits are committed.",
+  "files": [
+    {
+      "name": "photos/149116909.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/DEC_Alpha_21066-AA_CPU_die_shot_-_27776407319.jpg",
+      "bytes": 24242207,
+      "sha256": "fdb5fc7d02fa6878f1dd21cf47fa7c198bf60c1332a0ce659f9485533e282ad9",
+      "license": "Public domain",
+      "credit": "Martijn Boer",
+      "page": "https://commons.wikimedia.org/wiki/File:DEC_Alpha_21066-AA_CPU_die_shot_-_27776407319.jpg"
+    },
+    {
+      "name": "photos/149116920.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/DEC_Alpha_21066-AA_CPU_die_shot_-_24685187427.jpg",
+      "bytes": 20187654,
+      "sha256": "3be3f6c4c2b4ca708d2b61c9cb4e4dfe4c623ac127da3917e5561cec184a3119",
+      "license": "Public domain",
+      "credit": "Martijn Boer",
+      "page": "https://commons.wikimedia.org/wiki/File:DEC_Alpha_21066-AA_CPU_die_shot_-_24685187427.jpg"
+    },
+    {
+      "name": "photos/149116922.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/DEC_Alpha_21066-AA_CPU_die_shot_-_24685185207.jpg",
+      "bytes": 22655698,
+      "sha256": "4870377049b7c6ee072d4bc15da7af37607bd84e1f356c7b1117cee064afea16",
+      "license": "Public domain",
+      "credit": "Martijn Boer",
+      "page": "https://commons.wikimedia.org/wiki/File:DEC_Alpha_21066-AA_CPU_die_shot_-_24685185207.jpg"
+    },
+    {
+      "name": "photos/149116925.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/DEC_Alpha_21066-AA_CPU_die_shot_-_24685184017.jpg",
+      "bytes": 17268096,
+      "sha256": "26c8fa57388ddcd101cfda09bbf5c7ec8b35dcc7ae7d17ad2ecdfe665aa40d19",
+      "license": "Public domain",
+      "credit": "Martijn Boer",
+      "page": "https://commons.wikimedia.org/wiki/File:DEC_Alpha_21066-AA_CPU_die_shot_-_24685184017.jpg"
+    },
+    {
+      "name": "photos/149116927.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/DEC_Alpha_21066-AA_CPU_die_shot_-_27776410209.jpg",
+      "bytes": 18212715,
+      "sha256": "de7a9eadd4ec388ce190497f16f90593a7f7ff2f4912390d77806ba5471cdc27",
+      "license": "Public domain",
+      "credit": "Martijn Boer",
+      "page": "https://commons.wikimedia.org/wiki/File:DEC_Alpha_21066-AA_CPU_die_shot_-_27776410209.jpg"
+    },
+    {
+      "name": "photos/149116929.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/DEC_Alpha_21066-AA_CPU_die_shot_-_27776405589.jpg",
+      "bytes": 16090485,
+      "sha256": "d4d2e9b28bac63d771c37871883d92f8d4e8f7453f944be1576e2aa07f437d28",
+      "license": "Public domain",
+      "credit": "Martijn Boer",
+      "page": "https://commons.wikimedia.org/wiki/File:DEC_Alpha_21066-AA_CPU_die_shot_-_27776405589.jpg"
+    },
+    {
+      "name": "photos/149116930.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/DEC_Alpha_21066-AA_CPU_die_shot_-_24685183237.jpg",
+      "bytes": 18550635,
+      "sha256": "50b38ff028a093ebfaba480e70b27112944012f222f06bc56ab947ea39f0e541",
+      "license": "Public domain",
+      "credit": "Martijn Boer",
+      "page": "https://commons.wikimedia.org/wiki/File:DEC_Alpha_21066-AA_CPU_die_shot_-_24685183237.jpg"
+    },
+    {
+      "name": "photos/124451794.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Frontier_supercomputer_%2815%29.jpg",
+      "bytes": 4372699,
+      "sha256": "00abd2e930644277eb5144958003c74fea758dd394f09ac7b2edbda89df29937",
+      "license": "CC BY 2.0",
+      "credit": "Oak Ridge National Laboratory",
+      "page": "https://commons.wikimedia.org/wiki/File:Frontier_supercomputer_(15).jpg"
+    },
+    {
+      "name": "photos/124451833.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Frontier_supercomputer_%2820%29.jpg",
+      "bytes": 4965970,
+      "sha256": "a66102164e5a947a7532102959320ae9a9bfce2754921b2051563020fba517ef",
+      "license": "CC BY 2.0",
+      "credit": "Oak Ridge National Laboratory",
+      "page": "https://commons.wikimedia.org/wiki/File:Frontier_supercomputer_(20).jpg"
+    },
+    {
+      "name": "photos/119231238.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Frontier_Supercomputer_%282%29.jpg",
+      "bytes": 5720174,
+      "sha256": "3808c040e0bd95af7de89227d1c6005ead5759a3e7280cb25e3b3cc7e69157ab",
+      "license": "CC BY 2.0",
+      "credit": "OLCF at ORNL",
+      "page": "https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(2).jpg"
+    },
+    {
+      "name": "photos/119231239.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Frontier_Supercomputer_%281%29.jpg",
+      "bytes": 4182811,
+      "sha256": "e00934bb8941b0e0fc31a32a6b58f3498a38c176614355f9fcdd52ce75aca2dc",
+      "license": "CC BY 2.0",
+      "credit": "OLCF at ORNL",
+      "page": "https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(1).jpg"
+    },
+    {
+      "name": "kokoro/kokoro-v1.0.onnx",
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+      "bytes": 325532387,
+      "sha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+      "license": "Apache-2.0",
+      "credit": "hexgrad Kokoro v1.0 weights via kokoro-onnx",
+      "page": "https://github.com/thewh1teagle/kokoro-onnx"
+    },
+    {
+      "name": "kokoro/voices-v1.0.bin",
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin",
+      "bytes": 28214398,
+      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+      "license": "Apache-2.0",
+      "credit": "hexgrad Kokoro voice packs via kokoro-onnx",
+      "page": "https://github.com/thewh1teagle/kokoro-onnx"
+    }
+  ]
+}

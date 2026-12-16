@@ -32,7 +32,7 @@ jobs:
       - name: Check benchmark invariants and build the offline explorer
         if: runner.os == 'Linux'
         run: |
-          python -m unittest tools.test_demo_benchmark demo.test_player
+          python -m unittest tools.test_demo_benchmark demo.test_player cinema.test_playlist
           python -m demo build/hil-soc
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'

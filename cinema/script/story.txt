@@ -1,0 +1,30 @@
+chip|The path of a request|What happens when a request never comes back? To answer that, we'll move from a silicon lattice to a server rack, and follow the evidence along the way.
+atom|Silicon lattice|In crystalline silicon, each atom bonds to four neighbors. This lattice is a visual starting point. Our simulator begins much higher up, at instructions and transactions.
+gate|Switches and wires|A gate controls a conducting channel. Metal lines and vertical connections link devices into circuits. These enlarged structures illustrate the layers. The tests check digital behavior.
+macro|A system on a chip|Inside the package, cores share storage, interconnects and power. A single delay can change the order in which independent requests finish.
+board|A working peripheral|Here we run compiled C on Pico SoC in a Verilog simulator. The firmware writes thirty two words, reads them in reverse, and sends a byte. The bench samples the serial pin.
+chip|Change one bit|Sixteen input patterns, four bus delays. All sixty four trials agree. Flip a bit on the input and the first bad memory store stops the test. That's how we check the checker.
+rack|Three phases of evidence|Seventeen domains. Three phases. Fifty one scenarios. The next examples use synthetic records. Each starts clean. Then we change one field to show what the validator catches.
+power-management|Power management|Before power drops, isolate the domain. On the board, check voltage droop during a frequency change. After system suspend, every device must return.
+reset|Reset|Releasing reset before the clock settles can corrupt startup. Check the release sequence, verify retained state on warm reset, then account for every device after reboot.
+ubox|Uncore control|Configuration starts with strap pins. Verify what the chip latches, compare fuse readbacks, and check that resume restores every saved register.
+fabric|Mesh and fabric|Credits let a sender know there's room downstream. Check that each credit returns. Walk the board's routes, then make competing traffic classes demonstrate progress.
+cpu|CPU retirement|Compare each retired instruction with a reference. On first boot, every enabled core must return its signature. In the operating system, watch how long runnable threads wait.
+chip|Inside the trace|Here is the actual Pico R V thirty two replay. The sum program stores ten at address zero, then loads ten into register three. A changed register bit makes the comparison fail.
+firmware|Firmware|Trace the handoff from verified boot code. Force a watchdog timeout and check that the heartbeat returns. Then test whether a failed update rolls back to a ready system.
+memory|Memory|Write distinct locations and look for aliases. Repeat training after cold boots. Under mixed traffic, verify the contents of every buffer alongside the bandwidth.
+coherency|Cache coherency|When a writer takes ownership, other copies must be invalidated. Hand the line between cores, then check that the CPU sees the latest data written by a device.
+concurrency|Concurrency|Simultaneous requests expose starvation. Compare grants against requests, measure interrupt latency, then require real overlap between processor, accelerator and data transfers.
+hsio|High-speed I/O|A rejected packet should replay exactly once. Check that every lane trains with margin. After resume, re-enumerate the device and verify completed transfers.
+hiop|I/O control|Follow a doorbell write to the correct completion. Time a mailbox round trip. During driver handoff, verify that firmware releases ownership before the first interrupt.
+accelerator|Accelerator|A fence must wait for the work it protects. Check a kernel against a known result, then preempt it and verify that the interrupted context resumes.
+security|Access control|A successful protection test ends in a denial. Check restricted transactions, rejection of an invalid boot image, and isolation between tenants.
+ras|Error containment|A poisoned line must never silently return bad data. Time correction reporting on the board. Then follow a fault through operating system notification, persistence, and recovery.
+telemetry|Telemetry|Trigger a capture and check for gaps. Align timestamps from separate observers. After a crash, verify that the saved bundle contains events from both sides of the fault.
+pnp|Power and performance|Check idle clock gating, then time the wake path. Under sustained load, compare performance across thermal windows to catch drift hidden by a short benchmark.
+emulation|Cross-model replay|An emulator must preserve ordering. Match prototype responses to reference vectors, then compare system checkpoints. A missing checkpoint breaks the chain.
+macro|One second of demand|Now switch to the transaction model. The same eighteen thousand and one requests arrive in each run. The observation window closes after one simulated second.
+chip|One core saturates|One core completes nine thousand nine hundred and eighty nine requests. Full queues reject nearly eight thousand. Seventeen requests are still waiting when the window closes.
+board|Two cores keep up|Two cores finish all but two requests. Adding more cores gives no extra completions at this arrival rate. The ninety ninth percentile covers completed requests only.
+rack|When the link fails|Now take down the modeled request link. Every transmission is lost. With no completions, latency is undefined. A rack operator would see missing work. This is a model, not a rack measurement.
+rack|From signal to service|The same question connects every scale. What did we ask for, what came back, and what would expose a wrong answer? Run the benchmark, inspect the trace, and try changing one field.

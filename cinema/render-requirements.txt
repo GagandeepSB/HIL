@@ -1,0 +1,14 @@
+bpy==4.5.3
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cython==3.3.2
+glcontext==3.2.0
+idna==3.22
+moderngl==5.13.0
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pillow==13.0.0
+requests==2.34.2
+scipy==1.17.1
+urllib3==2.8.1
+zstandard==0.26.0
