@@ -1,0 +1,130 @@
+[
+  [
+    0.0,
+    "One bit."
+  ],
+  [
+    8.0,
+    "Inside the fault"
+  ],
+  [
+    16.791666666666668,
+    "The experiment"
+  ],
+  [
+    28.25,
+    "The first store"
+  ],
+  [
+    39.958333333333336,
+    "The clean run"
+  ],
+  [
+    49.083333333333336,
+    "Listen to the pin"
+  ],
+  [
+    61.666666666666664,
+    "Signal and consequence"
+  ],
+  [
+    73.91666666666667,
+    "Compare every instruction"
+  ],
+  [
+    87.125,
+    "The field guide"
+  ],
+  [
+    99.91666666666667,
+    "Power management"
+  ],
+  [
+    112.66666666666667,
+    "Reset"
+  ],
+  [
+    125.41666666666667,
+    "Uncore control"
+  ],
+  [
+    138.16666666666666,
+    "Mesh and fabric"
+  ],
+  [
+    150.91666666666666,
+    "CPU retirement"
+  ],
+  [
+    164.25,
+    "Firmware"
+  ],
+  [
+    177.0,
+    "Memory"
+  ],
+  [
+    189.75,
+    "Cache coherency"
+  ],
+  [
+    202.5,
+    "Concurrency"
+  ],
+  [
+    217.08333333333334,
+    "High-speed I/O"
+  ],
+  [
+    229.83333333333334,
+    "I/O control"
+  ],
+  [
+    242.58333333333334,
+    "Accelerator"
+  ],
+  [
+    255.33333333333334,
+    "Access control"
+  ],
+  [
+    268.0833333333333,
+    "Error containment"
+  ],
+  [
+    281.7916666666667,
+    "Telemetry"
+  ],
+  [
+    294.5416666666667,
+    "Power and performance"
+  ],
+  [
+    307.2916666666667,
+    "Cross-model replay"
+  ],
+  [
+    320.0416666666667,
+    "The missing work"
+  ],
+  [
+    330.125,
+    "One core saturates"
+  ],
+  [
+    342.9166666666667,
+    "Two cores keep up"
+  ],
+  [
+    355.375,
+    "The last request"
+  ],
+  [
+    366.8333333333333,
+    "What survives?"
+  ],
+  [
+    376.3333333333333,
+    "Explore the evidence"
+  ]
+]

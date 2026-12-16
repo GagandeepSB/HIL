@@ -1,0 +1,96 @@
+{
+  "simulated_ms": 1000,
+  "workload": "llm-inference",
+  "runs": [
+    {
+      "cores": 1,
+      "link": "up",
+      "offered": 18001,
+      "completed": 9989,
+      "failed": 7995,
+      "pending": 17,
+      "p99_ns": 1701231,
+      "median_host_ns": 4426302,
+      "samples_ns": [
+        4341328,
+        4397202,
+        4489274,
+        4426302,
+        4553487
+      ],
+      "sha256": "bcd580e2febc5af156033c38b33dc80424540e8a93391bdc9a7b86417230a0f6"
+    },
+    {
+      "cores": 2,
+      "link": "up",
+      "offered": 18001,
+      "completed": 17999,
+      "failed": 0,
+      "pending": 2,
+      "p99_ns": 100110,
+      "median_host_ns": 5017003,
+      "samples_ns": [
+        4970185,
+        5013012,
+        5092332,
+        5017003,
+        5104550
+      ],
+      "sha256": "bacac9a3091413858c3d12bf45183c73fb1d5f80243394b71b8264d04621bed0"
+    },
+    {
+      "cores": 4,
+      "link": "up",
+      "offered": 18001,
+      "completed": 17999,
+      "failed": 0,
+      "pending": 2,
+      "p99_ns": 100120,
+      "median_host_ns": 5536923,
+      "samples_ns": [
+        5470895,
+        5536923,
+        5605650,
+        5457030,
+        5672121
+      ],
+      "sha256": "0881e6e9ea85377dc4b4891397ea5bbe3093079486cec2e41b7b40735564af1e"
+    },
+    {
+      "cores": 16,
+      "link": "up",
+      "offered": 18001,
+      "completed": 17999,
+      "failed": 0,
+      "pending": 2,
+      "p99_ns": 100135,
+      "median_host_ns": 8640776,
+      "samples_ns": [
+        8503184,
+        8601637,
+        9677679,
+        8640776,
+        13022290
+      ],
+      "sha256": "f839faca65d60f2ec4d478dae9e7f952dea5382158809e27dfc56b50da5ad0bd"
+    },
+    {
+      "cores": 16,
+      "link": "down",
+      "offered": 18001,
+      "completed": 0,
+      "failed": 18001,
+      "pending": 0,
+      "p99_ns": null,
+      "median_host_ns": 4111155,
+      "samples_ns": [
+        4098889,
+        4189862,
+        4099822,
+        4474238,
+        4111155
+      ],
+      "sha256": "48293272f2b31616c73368829cdd13672dd7ec76a33711c2f53e63d7e34af688"
+    }
+  ]
+}
