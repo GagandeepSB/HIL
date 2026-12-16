@@ -1,0 +1,334 @@
+WEBVTT
+
+00:00:00.417 --> 00:00:04.667
+Look closely. Two values. One letter
+changes. And a hundred and one
+
+00:00:04.667 --> 00:00:07.125
+clocks after reset, the machine stops.
+
+00:00:08.417 --> 00:00:13.000
+The letter F became an E. In binary,
+that's just one bit. We changed it
+
+00:00:13.000 --> 00:00:15.917
+on purpose, at the input to a simulated
+chip.
+
+00:00:17.208 --> 00:00:22.042
+Here's the experiment. Compile a small
+C program. Boot it from memory on
+
+00:00:22.042 --> 00:00:26.542
+Pico SoC. Hold the input for thirty one
+extra clocks. Now watch the
+
+00:00:26.542 --> 00:00:27.417
+first store.
+
+00:00:28.667 --> 00:00:32.625
+The address is right. The data is
+wrong. The test bench knows what
+
+00:00:32.625 --> 00:00:36.667
+should have arrived, independently of
+the firmware. It halts the run
+
+00:00:36.667 --> 00:00:39.083
+before a bad result can look
+successful.
+
+00:00:40.375 --> 00:00:44.708
+Restore the bit. Thirty two words go
+into memory. The processor reads
+
+00:00:44.708 --> 00:00:48.250
+them back in reverse. Now the serial
+pin starts to move.
+
+00:00:49.500 --> 00:00:54.125
+Read from left to right. A start bit,
+three ones, five zeros, then stop.
+
+00:00:54.125 --> 00:00:58.542
+That's seven. We sampled the wire in
+simulation. A message printed by
+
+00:00:58.542 --> 00:01:00.792
+the firmware couldn't tell us that.
+
+00:01:02.083 --> 00:01:06.458
+We ran sixteen patterns at four bus
+delays. All sixty four clean trials
+
+00:01:06.458 --> 00:01:10.917
+matched. That tells us about this
+circuit, with these inputs. What would
+
+00:01:10.917 --> 00:01:13.042
+it take to trust an entire system?
+
+00:01:14.333 --> 00:01:18.958
+On a separate processor bench, two
+implementations run the same program.
+
+00:01:18.958 --> 00:01:23.500
+At address twenty, the core stores ten.
+Four bytes later, it loads ten
+
+00:01:23.500 --> 00:01:26.292
+into register three. We compare every
+step.
+
+00:01:27.542 --> 00:01:31.750
+Follow seventeen domains from design to
+deployment. Each domain has
+
+00:01:31.750 --> 00:01:35.875
+three checks. These are example
+records. Watch what happens when a
+
+00:01:35.875 --> 00:01:39.042
+single error slips into an otherwise
+perfect count.
+
+00:01:40.333 --> 00:01:45.167
+Before power drops, isolate the domain.
+On the board, check voltage
+
+00:01:45.167 --> 00:01:50.375
+droop during a frequency change. After
+system suspend, every device must
+
+00:01:50.375 --> 00:01:50.917
+return.
+
+00:01:53.083 --> 00:01:57.833
+Releasing reset before the clock
+settles can corrupt startup. Check the
+
+00:01:57.833 --> 00:02:02.625
+release sequence, verify retained state
+on warm reset, then account for
+
+00:02:02.625 --> 00:02:04.417
+every device after reboot.
+
+00:02:05.833 --> 00:02:10.583
+Configuration starts with strap pins.
+Verify what the chip latches,
+
+00:02:10.583 --> 00:02:15.250
+compare fuse readbacks, and check that
+resume restores every saved
+
+00:02:15.250 --> 00:02:15.958
+register.
+
+00:02:18.583 --> 00:02:22.833
+Credits let a sender know there's room
+downstream. Check that each
+
+00:02:22.833 --> 00:02:27.250
+credit returns. Walk the board's
+routes, then make competing traffic
+
+00:02:27.250 --> 00:02:29.125
+classes demonstrate progress.
+
+00:02:31.333 --> 00:02:36.292
+Compare each retired instruction with a
+reference. On first boot, every
+
+00:02:36.292 --> 00:02:41.208
+enabled core must return its signature.
+In the operating system, watch
+
+00:02:41.208 --> 00:02:43.417
+how long runnable threads wait.
+
+00:02:44.667 --> 00:02:49.458
+Trace the handoff from verified boot
+code. Force a watchdog timeout and
+
+00:02:49.458 --> 00:02:54.000
+check that the heartbeat returns. Then
+test whether a failed update
+
+00:02:54.000 --> 00:02:56.000
+rolls back to a ready system.
+
+00:02:57.417 --> 00:03:02.167
+Write distinct locations and look for
+aliases. Repeat training after
+
+00:03:02.167 --> 00:03:06.917
+cold boots. Under mixed traffic, verify
+the contents of every buffer
+
+00:03:06.917 --> 00:03:08.667
+alongside the bandwidth.
+
+00:03:10.167 --> 00:03:15.042
+When a writer takes ownership, other
+copies must be invalidated. Hand
+
+00:03:15.042 --> 00:03:19.833
+the line between cores, then check that
+the CPU sees the latest data
+
+00:03:19.833 --> 00:03:21.292
+written by a device.
+
+00:03:22.917 --> 00:03:27.708
+Simultaneous requests expose
+starvation. Compare grants against
+
+00:03:27.708 --> 00:03:33.042
+requests, measure interrupt latency,
+then require real overlap between
+
+00:03:33.042 --> 00:03:36.250
+processor, accelerator and data
+transfers.
+
+00:03:37.500 --> 00:03:42.458
+A rejected packet should replay exactly
+once. Check that every lane
+
+00:03:42.458 --> 00:03:47.458
+trains with margin. After resume, re-
+enumerate the device and verify
+
+00:03:47.458 --> 00:03:49.000
+completed transfers.
+
+00:03:50.250 --> 00:03:55.042
+Follow a doorbell write to the correct
+completion. Time a mailbox round
+
+00:03:55.042 --> 00:03:59.667
+trip. During driver handoff, verify
+that firmware releases ownership
+
+00:03:59.667 --> 00:04:01.542
+before the first interrupt.
+
+00:04:03.000 --> 00:04:07.458
+A fence must wait for the work it
+protects. Check a kernel against a
+
+00:04:07.458 --> 00:04:12.000
+known result, then preempt it and
+verify that the interrupted context
+
+00:04:12.000 --> 00:04:12.583
+resumes.
+
+00:04:15.750 --> 00:04:20.333
+A successful protection test ends in a
+denial. Check restricted
+
+00:04:20.333 --> 00:04:25.458
+transactions, rejection of an invalid
+boot image, and isolation between
+
+00:04:25.458 --> 00:04:26.083
+tenants.
+
+00:04:28.500 --> 00:04:33.292
+A poisoned line must never silently
+return bad data. Time correction
+
+00:04:33.292 --> 00:04:38.083
+reporting on the board. Then follow a
+fault through operating system
+
+00:04:38.083 --> 00:04:40.917
+notification, persistence, and
+recovery.
+
+00:04:42.208 --> 00:04:46.833
+Trigger a capture and check for gaps.
+Align timestamps from separate
+
+00:04:46.833 --> 00:04:51.625
+observers. After a crash, verify that
+the saved bundle contains events
+
+00:04:51.625 --> 00:04:53.625
+from both sides of the fault.
+
+00:04:54.958 --> 00:04:59.708
+Check idle clock gating, then time the
+wake path. Under sustained load,
+
+00:04:59.708 --> 00:05:04.333
+compare performance across thermal
+windows to catch drift hidden by a
+
+00:05:04.333 --> 00:05:05.458
+short benchmark.
+
+00:05:07.708 --> 00:05:12.042
+An emulator must preserve ordering.
+Match prototype responses to
+
+00:05:12.042 --> 00:05:16.917
+reference vectors, then compare system
+checkpoints. A missing checkpoint
+
+00:05:16.917 --> 00:05:18.125
+breaks the chain.
+
+00:05:20.458 --> 00:05:24.708
+At the scale of a machine room, the
+question changes. How many requests
+
+00:05:24.708 --> 00:05:28.875
+actually finish? Let's replay one
+second of demand in our transaction
+
+00:05:28.875 --> 00:05:29.292
+model.
+
+00:05:30.542 --> 00:05:35.292
+One core completes nine thousand nine
+hundred and eighty nine requests.
+
+00:05:35.292 --> 00:05:39.958
+Full queues reject nearly eight
+thousand. Seventeen requests are still
+
+00:05:39.958 --> 00:05:42.083
+waiting when the window closes.
+
+00:05:43.333 --> 00:05:48.208
+Two cores finish all but two requests.
+Adding more cores gives no extra
+
+00:05:48.208 --> 00:05:52.833
+completions at this arrival rate. The
+ninety ninth percentile covers
+
+00:05:52.833 --> 00:05:54.542
+completed requests only.
+
+00:05:55.792 --> 00:06:00.375
+Cut the request link. Now every
+transmission is lost. A latency display
+
+00:06:00.375 --> 00:06:04.375
+might show zero. That would be wrong.
+With no completions, the
+
+00:06:04.375 --> 00:06:05.958
+percentile has no value.
+
+00:06:07.250 --> 00:06:11.458
+A bad word. A missing response. Both
+begin with a gap between what we
+
+00:06:11.458 --> 00:06:15.458
+expected and what we observed. That's
+where a useful test starts.
