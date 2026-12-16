@@ -29,9 +29,11 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: Check fixed-demand SoC benchmark and trace invariants
+      - name: Check benchmark invariants and build the offline explorer
         if: runner.os == 'Linux'
-        run: python -m demo build/hil-soc
+        run: |
+          python -m unittest tools.test_demo_benchmark
+          python -m demo build/hil-soc
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'
         with:

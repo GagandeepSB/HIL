@@ -54,7 +54,8 @@ def benchmark(binary, repeats):
                     samples.append(elapsed)
             runs.append(dict(cores=cores, link="down" if down else "up", **summary,
                              median_host_ns=statistics.median(samples), samples_ns=samples, sha256=digest))
-    if len({r["offered"] for r in runs}) != 1 or runs[0]["completed"] >= runs[-2]["completed"]:
+    completed = {r["cores"]: r["completed"] for r in runs if r["link"] == "up"}
+    if len({r["offered"] for r in runs}) != 1 or completed[1] >= completed[16]:
         raise ValueError("demand or core scaling invariant failed")
     return dict(simulated_ms=1000, workload="llm-inference", runs=runs)
 

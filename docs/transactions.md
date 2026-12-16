@@ -37,3 +37,5 @@ BenchRuntime sends one telemetry payload per cycle. Network utilization now uses
 Build Release, then run `python tools/demo_benchmark.py build/hil-soc > build/results.json`. On Windows use `build/Release/hil-soc.exe`. Each row models one second of the same synthetic demand. Compare completed requests, rejected requests and outstanding work together. Completion latency excludes failures. The outage has no p99.
 
 One warmup precedes five measured process launches per configuration. Host nanoseconds include startup, simulation and CSV output. Validation runs outside the timed interval and checks the trace digest across repeats, response IDs, observation window, statuses, totals and nearest-rank p99. Compare host timings on the same machine under similar load. No absolute performance threshold gates CI.
+
+The benchmark also requires equal demand across configurations and more completions at 16 cores than at one for this fixed workload. The 2, 4 and 16 core runs can reach the same completion count.

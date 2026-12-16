@@ -7,3 +7,5 @@ Build [the Release binaries](../README.md#quick-start) and run `python -m demo b
 3. Select **Restore fixture** to return to the baseline. The generator runs the Python validator on clean and modified inputs ahead of time. The controls switch between these recorded decisions.
 
 Run `python tools/demo_benchmark.py build/hil-soc` for machine-readable output. Host times vary by machine. See [methodology](../docs/transactions.md#reproduce-the-demo-benchmark) and [hardware evidence requirements](../docs/lifecycle.md).
+
+The cover is an original illustrative Blender render. The die layout is fictional.
