@@ -38,7 +38,7 @@ def main():
     report = dict(cases=examples(), benchmark=benchmark(args.binary, 5))
     template = (HERE / "explorer.html.in").read_text(encoding="utf-8")
     data = json.dumps(report).replace("<", r"\u003c")
-    cover = base64.b64encode((HERE / "die.jpg").read_bytes()).decode()
+    cover = base64.b64encode((HERE / "signals.svg").read_bytes()).decode()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(template.replace("@IMAGE@", cover).replace("@DATA@", data), encoding="utf-8")
     print(args.out.resolve().as_uri())

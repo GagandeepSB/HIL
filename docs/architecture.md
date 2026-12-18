@@ -2,7 +2,7 @@
 
 [Quick start](../README.md) · [Operations](operations.md) · [Transaction model](transactions.md) · [RTL bench](../rtl/picorv32/README.md)
 
-![Three separate execution paths](figures/execution.svg)
+![Inputs and outputs for hil-sim, hil-soc and hil-cpu](figures/execution.svg)
 
 Choose a path by the observation you need. The bench samples signals at fixed intervals. The transaction simulator advances to events. The instruction interpreter checks architectural effects against an optional external trace. Each has its own clock and output contract.
 
@@ -188,3 +188,7 @@ cd build-coverage
 gcov -b CMakeFiles/hil_core.dir/cpp/src/cpu.cpp.gcno CMakeFiles/hil_core.dir/cpp/src/rv32.cpp.gcno > coverage.txt
 python ../tools/check_cpu_coverage.py
 ```
+
+## Edit the diagrams
+
+Open the [execution models](figures/execution.drawio), [differential replay](figures/rtl.drawio), [SRAM write](../demo/film/cover.drawio) or [read timing](../demo/signals.drawio) in draw.io Desktop. Export the SVG beside its source with the same filename. For the video poster, also export the SRAM diagram as `cover.png`.

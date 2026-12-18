@@ -47,7 +47,8 @@ jobs:
           path: |
             demo/index.html
             demo/film/one-bit.mp4
-            demo/film/cover.jpg
+            demo/film/cover.png
+            demo/signals.svg
             demo/film/README.md
             demo/film/one-bit.vtt
             demo/film/pins.json

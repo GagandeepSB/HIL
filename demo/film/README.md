@@ -13,7 +13,7 @@ A six-minute film about the difference between a completed operation and a corre
 
 ## Image and audio credits
 
-The film and preview use cropped, color-graded photographs with camera moves and typography. The pictured equipment supplies scale and context. Neither DEC Alpha nor Frontier was used to run the HIL workload.
+The cover compares the two recorded SRAM writes at clock 101. The film uses cropped, color-graded photographs with camera moves and typography. The pictured equipment supplies scale and context. Neither DEC Alpha nor Frontier was used to run the HIL workload.
 
 - DEC Alpha 21066-AA die photography by Martijn Boer, public domain, via Wikimedia Commons.
 - Frontier photography by Oak Ridge National Laboratory and OLCF at ORNL via Wikimedia Commons, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Changes include cropping, color grading, motion and overlays. No endorsement is implied.

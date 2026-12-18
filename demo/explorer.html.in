@@ -3,7 +3,7 @@
 <title>HIL · Silicon to service</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1240px;background:#080f16;color:#eaf2fa;font:16px/1.5 system-ui;padding:3vw}
-header{background:linear-gradient(90deg,#09111c 4%,#09111cdb 35%,#09111c20),url(data:image/jpeg;base64,@IMAGE@) center 51%/cover;padding:4%;border:1px solid #2b3948}
+header{background:linear-gradient(90deg,#09111c 4%,#09111cdb 35%,#09111c20),url(data:image/svg+xml;base64,@IMAGE@) right center/contain no-repeat;padding:4%;border:1px solid #2b3948}
 h1{margin:14px 0;font-size:clamp(30px,5vw,64px);line-height:1;letter-spacing:-.045em}
 h2{letter-spacing:-.03em;margin:0 0 8px}h3{margin:10px 0 18px;font-size:21px}
 small,button,select,label{font:600 13px/1.45 ui-monospace,monospace;letter-spacing:.035em}
