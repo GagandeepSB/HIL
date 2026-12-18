@@ -188,3 +188,7 @@ cd build-coverage
 gcov -b CMakeFiles/hil_core.dir/cpp/src/cpu.cpp.gcno CMakeFiles/hil_core.dir/cpp/src/rv32.cpp.gcno > coverage.txt
 python ../tools/check_cpu_coverage.py
 ```
+
+## Edit the diagrams
+
+Open the [execution models](figures/execution.drawio), [differential replay](figures/rtl.drawio), [SRAM write](../demo/film/cover.drawio) or [read timing](../demo/signals.drawio) in draw.io Desktop. Export the SVG beside its source with the same filename. For the video poster, also export the SRAM diagram as `cover.png`.
