@@ -4,24 +4,56 @@
   "source": "HIL",
   "elements": [
     {
-      "type": "line",
-      "id": "hil202",
-      "x": 550,
-      "y": 50,
-      "width": 508,
-      "height": 35,
+      "type": "text",
+      "id": "hil1",
+      "x": 542.2,
+      "y": 72.25,
+      "width": 105.6,
+      "height": 27.5,
       "angle": 0,
-      "strokeColor": "#78dfce",
+      "strokeColor": "#c9dbf0",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
-      "roughness": 1,
+      "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "seed": 202,
+      "seed": 1,
       "version": 1,
-      "versionNonce": 203,
+      "versionNonce": 1,
+      "isDeleted": false,
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "text": "external",
+      "originalText": "external",
+      "fontSize": 22,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.25,
+      "autoResize": true
+    },
+    {
+      "type": "line",
+      "id": "hil2",
+      "x": 680,
+      "y": 102,
+      "width": 510,
+      "height": 38,
+      "angle": 0,
+      "strokeColor": "#70e2d0",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "seed": 2,
+      "version": 1,
+      "versionNonce": 2,
       "isDeleted": false,
       "boundElements": null,
       "link": null,
@@ -32,67 +64,23 @@
           0
         ],
         [
-          40,
+          130,
           0
         ],
         [
-          92,
+          130,
+          -38
+        ],
+        [
+          450,
+          -38
+        ],
+        [
+          450,
           0
         ],
         [
-          92,
-          35
-        ],
-        [
-          144,
-          35
-        ],
-        [
-          144,
-          0
-        ],
-        [
-          196,
-          0
-        ],
-        [
-          248,
-          0
-        ],
-        [
-          248,
-          35
-        ],
-        [
-          300,
-          35
-        ],
-        [
-          300,
-          0
-        ],
-        [
-          352,
-          0
-        ],
-        [
-          404,
-          0
-        ],
-        [
-          404,
-          35
-        ],
-        [
-          456,
-          35
-        ],
-        [
-          456,
-          0
-        ],
-        [
-          508,
+          510,
           0
         ]
       ],
@@ -100,24 +88,56 @@
       "endArrowhead": null
     },
     {
-      "type": "line",
-      "id": "hil203",
-      "x": 550,
-      "y": 123,
-      "width": 508,
-      "height": 35,
+      "type": "text",
+      "id": "hil3",
+      "x": 562.0,
+      "y": 167.25,
+      "width": 66.0,
+      "height": 27.5,
       "angle": 0,
-      "strokeColor": "#ffab81",
+      "strokeColor": "#c9dbf0",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
-      "roughness": 1,
+      "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "seed": 203,
+      "seed": 3,
       "version": 1,
-      "versionNonce": 204,
+      "versionNonce": 3,
+      "isDeleted": false,
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "text": "ready",
+      "originalText": "ready",
+      "fontSize": 22,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.25,
+      "autoResize": true
+    },
+    {
+      "type": "line",
+      "id": "hil4",
+      "x": 680,
+      "y": 197,
+      "width": 510,
+      "height": 38,
+      "angle": 0,
+      "strokeColor": "#70e2d0",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "seed": 4,
+      "version": 1,
+      "versionNonce": 4,
       "isDeleted": false,
       "boundElements": null,
       "link": null,
@@ -128,176 +148,124 @@
           0
         ],
         [
-          40,
+          440,
           0
         ],
         [
-          40,
-          35
+          440,
+          -38
         ],
         [
-          92,
-          35
+          450,
+          -38
         ],
         [
-          92,
+          450,
           0
         ],
         [
-          144,
+          510,
           0
-        ],
-        [
-          196,
-          0
-        ],
-        [
-          196,
-          35
-        ],
-        [
-          248,
-          35
-        ],
-        [
-          248,
-          0
-        ],
-        [
-          300,
-          0
-        ],
-        [
-          352,
-          0
-        ],
-        [
-          352,
-          35
-        ],
-        [
-          404,
-          35
-        ],
-        [
-          404,
-          0
-        ],
-        [
-          456,
-          0
-        ],
-        [
-          508,
-          0
-        ],
-        [
-          508,
-          35
         ]
       ],
       "startArrowhead": null,
       "endArrowhead": null
     },
     {
-      "type": "line",
-      "id": "hil204",
-      "x": 550,
-      "y": 196,
-      "width": 508,
-      "height": 35,
+      "type": "text",
+      "id": "hil5",
+      "x": 674.3,
+      "y": 220.125,
+      "width": 11.4,
+      "height": 23.75,
       "angle": 0,
-      "strokeColor": "#83beff",
+      "strokeColor": "#c9dbf0",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
       "strokeStyle": "solid",
-      "roughness": 1,
+      "roughness": 0,
       "opacity": 100,
       "groupIds": [],
-      "seed": 204,
+      "seed": 5,
       "version": 1,
-      "versionNonce": 205,
+      "versionNonce": 5,
       "isDeleted": false,
       "boundElements": null,
       "link": null,
       "locked": false,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          40,
-          0
-        ],
-        [
-          40,
-          35
-        ],
-        [
-          92,
-          35
-        ],
-        [
-          144,
-          35
-        ],
-        [
-          144,
-          0
-        ],
-        [
-          196,
-          0
-        ],
-        [
-          196,
-          35
-        ],
-        [
-          248,
-          35
-        ],
-        [
-          300,
-          35
-        ],
-        [
-          300,
-          0
-        ],
-        [
-          352,
-          0
-        ],
-        [
-          352,
-          35
-        ],
-        [
-          404,
-          35
-        ],
-        [
-          456,
-          35
-        ],
-        [
-          456,
-          0
-        ],
-        [
-          508,
-          0
-        ],
-        [
-          508,
-          35
-        ]
-      ],
-      "startArrowhead": null,
-      "endArrowhead": null
+      "text": "0",
+      "originalText": "0",
+      "fontSize": 19,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.25,
+      "autoResize": true
+    },
+    {
+      "type": "text",
+      "id": "hil6",
+      "x": 798.6,
+      "y": 220.125,
+      "width": 22.8,
+      "height": 23.75,
+      "angle": 0,
+      "strokeColor": "#c9dbf0",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "seed": 6,
+      "version": 1,
+      "versionNonce": 6,
+      "isDeleted": false,
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "text": "13",
+      "originalText": "13",
+      "fontSize": 19,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.25,
+      "autoResize": true
+    },
+    {
+      "type": "text",
+      "id": "hil7",
+      "x": 1108.6,
+      "y": 220.125,
+      "width": 22.8,
+      "height": 23.75,
+      "angle": 0,
+      "strokeColor": "#c9dbf0",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "seed": 7,
+      "version": 1,
+      "versionNonce": 7,
+      "isDeleted": false,
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "text": "44",
+      "originalText": "44",
+      "fontSize": 19,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.25,
+      "autoResize": true
     }
   ],
   "appState": {
