@@ -14,4 +14,4 @@ Build [the Release binaries](../README.md#quick-start) and run `python -m demo b
 
 Run `python tools/demo_benchmark.py build/hil-soc` for machine-readable output. Host times vary by machine. See [methodology](../docs/transactions.md#reproduce-the-demo-benchmark) and [hardware evidence requirements](../docs/lifecycle.md).
 
-The cover is an original illustrative Blender render. The die layout is fictional.
+The explorer header shows illustrative digital signals. The player uses recorded PicoSoC traces.

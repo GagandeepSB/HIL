@@ -11,7 +11,7 @@ input[type=range]{width:100%;accent-color:#7ae6d0}#scope{padding:18px 0}
 @media(max-width:750px){#word{grid-template-columns:repeat(8,1fr)}#controls{display:grid}#scope{font-size:14px}}
 </style>
 <div class="flex"><h1>One Bit.</h1><small>HIL　 /　 SILICON TO SERVICE</small></div>
-<video id="movie" controls playsinline preload="metadata" poster="film/cover.jpg" src="film/one-bit.mp4">
+<video id="movie" controls playsinline preload="metadata" poster="film/cover.png" src="film/one-bit.mp4">
 <track id="captions" kind="captions" label="English" srclang="en"></video>
 <div id="controls" class="flex"><select id="chapters" aria-label="Jump to film chapter"></select>
 <button id="enter">Explore the signal ↓</button></div>

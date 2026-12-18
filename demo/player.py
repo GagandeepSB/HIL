@@ -13,7 +13,7 @@ def render():
                 pins=json.loads((film / "pins.json").read_text()))
     page = (HERE / "explorer.html.in").read_text(encoding="utf-8")
     lab = (HERE / "player.html.in").read_text(encoding="utf-8")
-    page = page.replace("data:image/jpeg;base64,@IMAGE@", "die.jpg")
+    page = page.replace("data:image/svg+xml;base64,@IMAGE@", "signals.svg")
     page = page[:page.index("<header>")] + lab + page[page.index("<section>"):]
     page = page.replace("TRANSACTION MODEL", "RECORDED RUN · TRANSACTION MODEL")
     # Load data before the player and the domain controls.

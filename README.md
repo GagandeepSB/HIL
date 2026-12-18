@@ -7,13 +7,13 @@ Run deterministic fault scenarios, explore SoC timing and compare a RISC-V instr
 
 ## One Bit · A silicon validation film
 
-[![Watch One Bit. A single changed bit stops the first SRAM store.](demo/film/preview.gif)](demo/film/one-bit.mp4)
+[![Watch One Bit. Flipping bit 8 changes the first SRAM write at clock 101.](demo/film/cover.svg)](demo/film/one-bit.mp4)
 
 [**Watch or download the film**](demo/film/one-bit.mp4) · [Captions and sources](demo/film/README.md) · [Interactive player](demo/README.md)
 
 Watch the first incorrect store on PicoSoC, decode the UART pin, then tour 17 domains across three phases. The film ends with a controlled link outage in the transaction model. The chaptered MP4 is 6 min 27 s, about 82 MiB. If GitHub shows a file-size notice, choose **Download raw file**.
 
-![Three paths from bench inputs, transaction requests and programs to their respective evidence](docs/figures/execution.svg)
+![Inputs and outputs for hil-sim, hil-soc and hil-cpu](docs/figures/execution.svg)
 
 ## Play offline
 
